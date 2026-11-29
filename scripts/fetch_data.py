@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import html
+import io
 import json
 import os
 import sys
@@ -32,44 +34,92 @@ USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 
-# GEMINI.md içinde tanımlı takip sembolleri
+KNOWN_BIST_TICKERS = {
+    "SASA", "BINHO", "CANTE", "MARTI", "THYAO", "PGSUS", "ASELS", "KCHOL",
+    "AKBNK", "GARAN", "YKBNK", "ISCTR", "SAHOL", "TUPRS", "EREGL", "BIMAS",
+    "MGROS", "TCELL", "TTKOM", "SISE", "FROTO", "TOASO", "ENKAI", "EKGYO",
+    "KOZAL", "PETKM", "ASTOR", "KONTR", "GESAN", "EUPWR", "SMRTG", "MIATK",
+    "REEDR", "HEKTS", "GUBRF", "OYAKC", "CIMSA", "AKSEN", "ODAS", "ZOREN",
+    "ANSGR", "RAYSG", "BRKO",
+}
+
+KNOWN_CRYPTO_TICKERS = {
+    "BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "DOGE", "DOT", "LINK",
+    "MATIC", "POL", "ARB", "OP", "SUI", "APT", "NEAR", "ATOM", "LTC",
+    "BCH", "UNI", "AAVE", "RENDER", "FET", "INJ", "TIA", "SEI", "PEPE",
+    "SHIB", "BNB", "TON", "TRX", "XLM", "GRT", "CHZ",
+}
+
 SYMBOL_CATALOG: list[dict[str, str]] = [
-    # ABD
-    {"symbol": "NVDA", "name": "NVIDIA", "category": "ABD", "currency": "USD"},
-    {"symbol": "GOOGL", "name": "Alphabet Google", "category": "ABD", "currency": "USD"},
-    {"symbol": "AVGO", "name": "Broadcom", "category": "ABD", "currency": "USD"},
-    {"symbol": "NVTS", "name": "Navitas Semiconductor", "category": "ABD", "currency": "USD"},
-    {"symbol": "VRT", "name": "Vertiv", "category": "ABD", "currency": "USD"},
-    {"symbol": "SKHY", "name": "SK Hynix", "category": "ABD", "currency": "USD"},
-    {"symbol": "QXO", "name": "QXO", "category": "ABD", "currency": "USD"},
-    {"symbol": "AMZN", "name": "Amazon", "category": "ABD", "currency": "USD"},
-    {"symbol": "AAPL", "name": "Apple", "category": "ABD", "currency": "USD"},
-    {"symbol": "SPCX", "name": "SPCX", "category": "ABD", "currency": "USD"},
-    {"symbol": "MU", "name": "Micron Technology", "category": "ABD", "currency": "USD"},
-    {"symbol": "ALAB", "name": "Astera Labs", "category": "ABD", "currency": "USD"},
-    {"symbol": "LSCC", "name": "Lattice Semiconductor", "category": "ABD", "currency": "USD"},
-    {"symbol": "NBIS", "name": "Nebius Group", "category": "ABD", "currency": "USD"},
-    {"symbol": "TSLA", "name": "Tesla", "category": "ABD", "currency": "USD"},
-    {"symbol": "CRWV", "name": "CoreWeave", "category": "ABD", "currency": "USD"},
-    {"symbol": "ASTS", "name": "AST SpaceMobile", "category": "ABD", "currency": "USD"},
-    {"symbol": "IONQ", "name": "IonQ", "category": "ABD", "currency": "USD"},
-    {"symbol": "UUUU", "name": "Energy Fuels", "category": "ABD", "currency": "USD"},
-    {"symbol": "UAMY", "name": "United States Antimony", "category": "ABD", "currency": "USD"},
-    {"symbol": "NB", "name": "NioCorp", "category": "ABD", "currency": "USD"},
-    {"symbol": "IREN", "name": "IREN Limited", "category": "ABD", "currency": "USD"},
-    {"symbol": "CGNX", "name": "Cognex", "category": "ABD", "currency": "USD"},
-    {"symbol": "ANT", "name": "ANT", "category": "ABD", "currency": "USD"},
-    {"symbol": "GLW", "name": "Corning", "category": "ABD", "currency": "USD"},
+    # Kripto
+    {"symbol": "BTC-USD", "name": "Bitcoin", "category": "Kripto", "currency": "USD"},
+    {"symbol": "ETH-USD", "name": "Ethereum", "category": "Kripto", "currency": "USD"},
     # BIST
     {"symbol": "SASA.IS", "name": "SASA Polyester", "category": "BIST", "currency": "TRY"},
     {"symbol": "BINHO.IS", "name": "1000 Yatırımlar Holding", "category": "BIST", "currency": "TRY"},
     {"symbol": "CANTE.IS", "name": "Çan2 Termik", "category": "BIST", "currency": "TRY"},
     {"symbol": "MARTI.IS", "name": "Martı Otel", "category": "BIST", "currency": "TRY"},
-    # Kripto & Kur
-    {"symbol": "BTC-USD", "name": "Bitcoin", "category": "Kripto & Kur", "currency": "USD"},
-    {"symbol": "ETH-USD", "name": "Ethereum", "category": "Kripto & Kur", "currency": "USD"},
-    {"symbol": "USDTRY=X", "name": "USD/TRY Kuru", "category": "Kripto & Kur", "currency": "TRY"},
+    # ABD
+    {"symbol": "UUUU", "name": "Energy Fuels", "category": "ABD", "currency": "USD"},
+    {"symbol": "SPCX", "name": "SpaceX / SPCX", "category": "ABD", "currency": "USD"},
+    {"symbol": "UAMY", "name": "United States Antimony", "category": "ABD", "currency": "USD"},
+    {"symbol": "NVDA", "name": "NVIDIA", "category": "ABD", "currency": "USD"},
+    {"symbol": "NVTS", "name": "Navitas Semiconductor", "category": "ABD", "currency": "USD"},
+    {"symbol": "QXO", "name": "QXO", "category": "ABD", "currency": "USD"},
+    {"symbol": "CRWV", "name": "CoreWeave", "category": "ABD", "currency": "USD"},
+    {"symbol": "TSLA", "name": "Tesla", "category": "ABD", "currency": "USD"},
+    {"symbol": "NB", "name": "NioCorp Developments", "category": "ABD", "currency": "USD"},
+    {"symbol": "LSCC", "name": "Lattice Semiconductor", "category": "ABD", "currency": "USD"},
+    {"symbol": "ASTS", "name": "AST SpaceMobile", "category": "ABD", "currency": "USD"},
+    {"symbol": "IONQ", "name": "IonQ", "category": "ABD", "currency": "USD"},
+    {"symbol": "VRT", "name": "Vertiv", "category": "ABD", "currency": "USD"},
+    {"symbol": "CGNX", "name": "Cognex", "category": "ABD", "currency": "USD"},
+    {"symbol": "AVGO", "name": "Broadcom", "category": "ABD", "currency": "USD"},
+    {"symbol": "ALAB", "name": "Astera Labs", "category": "ABD", "currency": "USD"},
+    {"symbol": "GOOGL", "name": "Alphabet Google", "category": "ABD", "currency": "USD"},
+    {"symbol": "IREN", "name": "IREN Limited", "category": "ABD", "currency": "USD"},
+    {"symbol": "MU", "name": "Micron Technology", "category": "ABD", "currency": "USD"},
+    {"symbol": "NBIS", "name": "Nebius Group", "category": "ABD", "currency": "USD"},
+    {"symbol": "AMZN", "name": "Amazon", "category": "ABD", "currency": "USD"},
+    {"symbol": "SKHY", "name": "SK Hynix", "category": "ABD", "currency": "USD"},
+    {"symbol": "AAPL", "name": "Apple", "category": "ABD", "currency": "USD"},
+    {"symbol": "GLW", "name": "Corning", "category": "ABD", "currency": "USD"},
+    {"symbol": "ANT", "name": "ANT", "category": "ABD", "currency": "USD"},
 ]
+
+
+def normalize_symbol_and_category(raw_sym: str, hint_cat: str | None = None) -> tuple[str, str]:
+    """Normalize ticker suffix (.IS / -USD) and infer market category."""
+    sym = raw_sym.strip().upper()
+    base = sym.split(".")[0].split("-")[0]
+
+    if hint_cat in ("ABD", "BIST", "Kripto"):
+        cat = hint_cat
+    elif sym.endswith(".IS") or base in KNOWN_BIST_TICKERS:
+        cat = "BIST"
+    elif sym.endswith("-USD") or sym.endswith("-USDT") or base in KNOWN_CRYPTO_TICKERS:
+        cat = "Kripto"
+    else:
+        cat = "ABD"
+
+    if cat == "BIST" and not sym.endswith(".IS"):
+        sym = f"{base}.IS"
+    elif cat == "Kripto" and "-USD" not in sym and "-USDT" not in sym:
+        sym = f"{base}-USD"
+
+    return sym, cat
+
+
+def infer_asset_meta(symbol: str, custom_name: str | None = None, custom_cat: str | None = None) -> dict[str, str]:
+    """Infer market category and currency for any dynamically added ticker."""
+    norm_sym, category = normalize_symbol_and_category(symbol, custom_cat)
+    currency = "TRY" if category == "BIST" else "USD"
+    return {
+        "symbol": norm_sym,
+        "name": (custom_name or norm_sym.split(".")[0].split("-")[0]).strip(),
+        "category": category,
+        "currency": currency,
+    }
 
 
 def derive_key(password: str, salt: bytes, iterations: int = PBKDF2_ITERATIONS) -> bytes:
@@ -121,28 +171,156 @@ def decrypt_existing_state(path: Path, password: str) -> dict[str, str]:
         return {}
 
 
-def load_portfolio_config() -> dict[str, dict[str, float]]:
-    """Parse PORTFOLIO_CONFIG_JSON from environment without hardcoding personal values."""
+def _to_float(val: Any) -> float:
+    """Parse numeric string supporting currency symbols ($, ₺) and Turkish/US decimals."""
+    if val is None or val == "":
+        return 0.0
+    if isinstance(val, (int, float)):
+        return float(val)
+    cleaned = (
+        str(val)
+        .strip()
+        .replace("$", "")
+        .replace("₺", "")
+        .replace("TRY", "")
+        .replace("USD", "")
+        .replace(" ", "")
+    )
+    if not cleaned:
+        return 0.0
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        cleaned = cleaned.replace(",", ".")
+    try:
+        return float(cleaned)
+    except ValueError:
+        return 0.0
+
+
+def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
+    """Parse user's Google Sheets CSV (A2:M32 stocks, A29:A32 BIST, A34:A35 coins)."""
+    csv_url = os.getenv("GOOGLE_SHEETS_CSV_URL", "").strip()
+    if not csv_url:
+        return {}
+    try:
+        resp = requests.get(csv_url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT)
+        resp.raise_for_status()
+        resp.encoding = "utf-8"
+        rows = list(csv.reader(io.StringIO(resp.text)))
+        if len(rows) < 3:
+            return {}
+
+        result: dict[str, dict[str, Any]] = {}
+
+        # Detect header row (Row 2 in user's sheet: Şirket Adı | Hisse Kodu | Yatırılan Tutar | Adet | Maliyet ...)
+        header_idx = 0
+        for idx in range(min(4, len(rows))):
+            joined = " ".join(c.strip().lower() for c in rows[idx])
+            if "hisse kodu" in joined or "symbol" in joined or "sembol" in joined:
+                header_idx = idx
+                break
+
+        headers = [c.strip().lower() for c in rows[header_idx]]
+
+        def find_col(candidates: tuple[str, ...], default_idx: int) -> int:
+            for c_name in candidates:
+                for i, h in enumerate(headers):
+                    if c_name in h:
+                        return i
+            return default_idx
+
+        col_name = find_col(("şirket", "sirket", "name", "ad"), 0)
+        col_sym = find_col(("hisse kodu", "symbol", "sembol", "ticker"), 1)
+        col_shares = find_col(("adet", "shares", "miktar"), 3)
+        col_cost = find_col(("maliyet", "avg_cost", "ort"), 4)
+        col_target = find_col(("hedef", "target"), -1)
+
+        for r_idx in range(header_idx + 1, len(rows)):
+            row = rows[r_idx]
+            if len(row) <= col_sym:
+                continue
+            raw_sym = row[col_sym].strip().upper()
+            if not raw_sym or raw_sym in ("HİSSE KODU", "HISSE KODU", "TOPLAM"):
+                continue
+
+            # Excel 1-based row number
+            sheet_row_num = r_idx + 1
+            hint_cat: str | None = None
+            if 29 <= sheet_row_num <= 32:
+                hint_cat = "BIST"
+            elif 34 <= sheet_row_num <= 40:
+                hint_cat = "Kripto"
+            elif 3 <= sheet_row_num <= 28:
+                hint_cat = "ABD"
+
+            norm_sym, category = normalize_symbol_and_category(raw_sym, hint_cat)
+            name = row[col_name].strip() if len(row) > col_name and row[col_name].strip() else raw_sym
+            shares = _to_float(row[col_shares]) if len(row) > col_shares else 0.0
+            avg_cost = _to_float(row[col_cost]) if len(row) > col_cost else 0.0
+            target_buy = _to_float(row[col_target]) if (col_target >= 0 and len(row) > col_target) else 0.0
+
+            result[norm_sym] = {
+                "shares": shares,
+                "avg_cost": avg_cost,
+                "target_buy": target_buy,
+                "name": name,
+                "category": category,
+            }
+
+        print(f"[INFO] Google Sheets üzerinden {len(result)} varlık okundu.")
+        return result
+    except Exception as exc:
+        print(f"[WARN] Google Sheets CSV okunamadı: {exc}", file=sys.stderr)
+        return {}
+
+
+def load_portfolio_config() -> dict[str, dict[str, Any]]:
+    """Parse GOOGLE_SHEETS_CSV_URL and optional PORTFOLIO_CONFIG_JSON overrides."""
+    config = load_portfolio_from_sheets()
     raw = os.getenv("PORTFOLIO_CONFIG_JSON", "").strip()
     if not raw:
-        return {}
+        return config
     try:
         parsed = json.loads(raw)
         if not isinstance(parsed, dict):
-            return {}
-        normalized: dict[str, dict[str, float]] = {}
+            return config
         for sym, cfg in parsed.items():
             if not isinstance(cfg, dict):
                 continue
-            normalized[str(sym).upper()] = {
-                "shares": float(cfg.get("shares", 0) or 0),
-                "avg_cost": float(cfg.get("avg_cost", 0) or 0),
-                "target_buy": float(cfg.get("target_buy", 0) or 0),
+            norm_sym, cat = normalize_symbol_and_category(str(sym), cfg.get("category"))
+            existing = config.get(norm_sym, {})
+            config[norm_sym] = {
+                "shares": _to_float(cfg.get("shares", existing.get("shares", 0))),
+                "avg_cost": _to_float(cfg.get("avg_cost", existing.get("avg_cost", 0))),
+                "target_buy": _to_float(cfg.get("target_buy", existing.get("target_buy", 0))),
+                "name": str(cfg.get("name") or existing.get("name") or "").strip(),
+                "category": cat,
             }
-        return normalized
+        return config
     except (json.JSONDecodeError, TypeError, ValueError) as exc:
         print(f"[WARN] PORTFOLIO_CONFIG_JSON parse edilemedi: {exc}", file=sys.stderr)
-        return {}
+        return config
+
+
+def build_active_catalog(config: dict[str, dict[str, Any]]) -> list[dict[str, str]]:
+    """Combine default catalog with any custom symbols defined in portfolio config."""
+    by_sym: dict[str, dict[str, str]] = {item["symbol"]: dict(item) for item in SYMBOL_CATALOG}
+    for sym, cfg in config.items():
+        if sym == "USDTRY=X":
+            continue
+        if sym in by_sym:
+            if cfg.get("name"):
+                by_sym[sym]["name"] = cfg["name"]
+            if cfg.get("category") in ("ABD", "BIST", "Kripto"):
+                by_sym[sym]["category"] = cfg["category"]
+                by_sym[sym]["currency"] = "TRY" if cfg["category"] == "BIST" else "USD"
+        else:
+            by_sym[sym] = infer_asset_meta(sym, cfg.get("name"), cfg.get("category"))
+    return list(by_sym.values())
 
 
 def _extract_series_prices(series: Any) -> tuple[float | None, float | None]:
@@ -158,7 +336,7 @@ def _extract_series_prices(series: Any) -> tuple[float | None, float | None]:
 
 
 def fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, float | None]]:
-    """Fetch latest and previous close prices from Yahoo Finance."""
+    """Fetch latest and previous close prices from Yahoo Finance safely."""
     quotes: dict[str, dict[str, float | None]] = {}
     if not symbols:
         return quotes
@@ -171,7 +349,7 @@ def fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, float | None]]:
             group_by="ticker",
             auto_adjust=False,
             progress=False,
-            threads=True,
+            threads=False,
         )
         if df is not None and not df.empty:
             is_multi = hasattr(df.columns, "levels") and len(df.columns.levels) > 1
@@ -191,7 +369,6 @@ def fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, float | None]]:
     except Exception as exc:
         print(f"[WARN] Toplu yfinance indirme hatası: {exc}", file=sys.stderr)
 
-    # Eksik kalan semboller için tekil fallback
     for sym in symbols:
         if sym in quotes:
             continue
@@ -208,29 +385,29 @@ def fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, float | None]]:
     return quotes
 
 
-def build_mock_quotes() -> dict[str, dict[str, float | None]]:
+def build_mock_quotes(catalog: list[dict[str, str]]) -> dict[str, dict[str, float | None]]:
     """Provide deterministic sample quotes for local offline/CI validation."""
-    sample_prices = {
-        "NVDA": (132.40, 135.10),
-        "GOOGL": (176.20, 174.80),
-        "AVGO": (181.50, 179.90),
-        "NVTS": (2.95, 3.05),
-        "VRT": (118.40, 115.20),
-        "SKHY": (142.00, 141.50),
-        "QXO": (15.40, 15.10),
-        "AMZN": (208.30, 206.00),
-        "AAPL": (231.10, 229.80),
-        "SPCX": (32.40, 32.10),
-        "MU": (101.20, 103.50),
-        "ALAB": (94.80, 91.20),
-        "LSCC": (54.60, 55.10),
-        "NBIS": (28.90, 27.40),
-        "TSLA": (338.50, 330.00),
-        "CRWV": (41.20, 40.50),
-        "ASTS": (24.10, 24.80),
-        "IONQ": (31.60, 29.90),
-        "UUUU": (6.45, 6.60),
-        "UAMY": (1.82, 1.75),
+    sample_prices: dict[str, tuple[float, float]] = {
+        "NVDA": (150.49, 147.20),
+        "GOOGL": (274.96, 273.10),
+        "AVGO": (312.34, 300.85),
+        "NVTS": (7.26, 7.15),
+        "VRT": (176.71, 171.40),
+        "SKHY": (118.50, 110.20),
+        "QXO": (12.17, 11.97),
+        "AMZN": (234.12, 225.20),
+        "AAPL": (258.54, 256.40),
+        "SPCX": (133.59, 127.40),
+        "MU": (246.95, 229.50),
+        "ALAB": (205.84, 191.15),
+        "LSCC": (102.62, 101.15),
+        "NBIS": (89.46, 84.95),
+        "TSLA": (400.00, 380.15),
+        "CRWV": (44.15, 42.55),
+        "ASTS": (26.35, 25.55),
+        "IONQ": (24.37, 23.19),
+        "UUUU": (5.71, 5.41),
+        "UAMY": (2.26, 2.18),
         "NB": (2.15, 2.18),
         "IREN": (11.30, 10.90),
         "CGNX": (39.40, 39.10),
@@ -242,12 +419,16 @@ def build_mock_quotes() -> dict[str, dict[str, float | None]]:
         "MARTI.IS": (3.42, 3.38),
         "BTC-USD": (96450.0, 95100.0),
         "ETH-USD": (3420.0, 3380.0),
-        "USDTRY=X": (34.65, 34.58),
+        "USDTRY=X": (50.74, 50.60),
     }
-    return {
+    quotes = {
         sym: {"price": vals[0], "prev_close": vals[1]}
         for sym, vals in sample_prices.items()
     }
+    for item in catalog:
+        if item["symbol"] not in quotes:
+            quotes[item["symbol"]] = {"price": 25.00, "prev_close": 24.50}
+    return quotes
 
 
 def _parse_rss_date(entry: Any) -> str:
@@ -281,8 +462,7 @@ def fetch_rss_news(catalog: list[dict[str, str]], max_items: int = 80) -> list[d
     items: list[dict[str, str]] = []
     seen_links: set[str] = set()
 
-    # 1. Yahoo Finance RSS (10'arlı gruplar halinde)
-    yahoo_symbols = [item["symbol"] for item in catalog if item["symbol"] != "USDTRY=X"]
+    yahoo_symbols = [item["symbol"] for item in catalog]
     for idx in range(0, len(yahoo_symbols), 10):
         chunk = yahoo_symbols[idx : idx + 10]
         url = (
@@ -309,21 +489,24 @@ def fetch_rss_news(catalog: list[dict[str, str]], max_items: int = 80) -> list[d
                 }
             )
 
-    # 2. Google News RSS (BIST + öne çıkan ABD/Kripto grupları)
-    bist_query = " OR ".join(f'"{c["name"].split()[0]}"' for c in catalog if c["category"] == "BIST")
-    us_highlight = " OR ".join(
-        f'"{c["symbol"]}"' for c in catalog if c["category"] in ("ABD", "Kripto & Kur")
-    )
-    google_feeds = [
-        (
-            f"https://news.google.com/rss/search?q={quote_plus(bist_query + ' hisse OR KAP')}&hl=tr&gl=TR&ceid=TR:tr",
-            "Google Haberler (TR)",
-        ),
-        (
-            f"https://news.google.com/rss/search?q={quote_plus(us_highlight)}&hl=en-US&gl=US&ceid=US:en",
-            "Google News (US)",
-        ),
-    ]
+    bist_terms = [f'"{c["name"].split()[0]}"' for c in catalog if c["category"] == "BIST"]
+    us_terms = [f'"{c["symbol"]}"' for c in catalog if c["category"] in ("ABD", "Kripto")]
+    google_feeds: list[tuple[str, str]] = []
+    if bist_terms:
+        google_feeds.append(
+            (
+                f"https://news.google.com/rss/search?q={quote_plus(' OR '.join(bist_terms) + ' hisse OR KAP')}&hl=tr&gl=TR&ceid=TR:tr",
+                "Google Haberler (TR)",
+            )
+        )
+    if us_terms:
+        google_feeds.append(
+            (
+                f"https://news.google.com/rss/search?q={quote_plus(' OR '.join(us_terms[:25]))}&hl=en-US&gl=US&ceid=US:en",
+                "Google News (US)",
+            )
+        )
+
     for feed_url, source_label in google_feeds:
         for entry in _fetch_feed(feed_url):
             link = str(getattr(entry, "link", "")).strip()
@@ -373,7 +556,7 @@ def build_mock_news() -> list[dict[str, str]]:
         },
         {
             "symbol": "BTC-USD",
-            "category": "Kripto & Kur",
+            "category": "Kripto",
             "title": "Bitcoin spot ETF inflows remain steady amid macro focus",
             "link": "https://finance.yahoo.com/quote/BTC-USD",
             "source": "Test RSS Crypto",
@@ -397,10 +580,12 @@ def _match_symbol(text: str, catalog: list[dict[str, str]]) -> dict[str, str] | 
 
 def send_telegram_alerts(
     assets: list[dict[str, Any]],
+    summary: dict[str, Any],
     alarm_state: dict[str, str],
     cooldown_hours: int,
+    force_summary: bool = False,
 ) -> dict[str, str]:
-    """Send Telegram notifications for assets at or below their target buy price."""
+    """Send Telegram notifications for target buy prices or manual test confirmation."""
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     now = datetime.now(timezone.utc)
@@ -413,7 +598,7 @@ def send_telegram_alerts(
             continue
         sym = asset["symbol"]
         last_sent_raw = updated_state.get(sym)
-        if last_sent_raw:
+        if last_sent_raw and not force_summary:
             try:
                 last_sent = datetime.fromisoformat(last_sent_raw)
                 if now - last_sent < timedelta(hours=cooldown_hours):
@@ -430,14 +615,25 @@ def send_telegram_alerts(
         )
         pending_symbols.append(sym)
 
-    if not triggered_lines:
+    if not triggered_lines and not force_summary:
         return updated_state
 
     if not token or not chat_id:
-        print("[INFO] Hedef alış alarmı tetiklendi ancak TELEGRAM_BOT_TOKEN/CHAT_ID tanımlı değil.")
+        print("[INFO] Telegram bildirimi hazır ancak TELEGRAM_BOT_TOKEN/CHAT_ID eksik.")
         return updated_state
 
-    text = "📉 <b>Hedef Alış Alarmı Tetiklendi</b>\n\n" + "\n".join(triggered_lines)
+    if triggered_lines:
+        text = "📉 <b>Hedef Alış Alarmı Tetiklendi</b>\n\n" + "\n".join(triggered_lines)
+    else:
+        text = (
+            "✅ <b>Portföy Botu Bağlantı Özeti</b>\n\n"
+            f"• İzlenen varlık: <b>{summary.get('tracked_count', 0)}</b>\n"
+            f"• Toplam değer: <b>${summary.get('total_value_usd', 0):,.2f}</b> "
+            f"(₺{summary.get('total_value_try', 0):,.2f})\n"
+            f"• USD/TRY: <code>₺{summary.get('usdtry', 0):.2f}</code>\n"
+            "• Aktif hedef alış alarmı bulunmuyor."
+        )
+
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     try:
         resp = requests.post(
@@ -453,7 +649,7 @@ def send_telegram_alerts(
             return updated_state
         for sym in pending_symbols:
             updated_state[sym] = now.isoformat()
-        print(f"[OK] {len(triggered_lines)} hisse için Telegram bildirimi gönderildi.")
+        print("[OK] Telegram mesajı başarıyla gönderildi.")
     except Exception as exc:
         print(f"[WARN] Telegram bildirimi gönderilemedi: {type(exc).__name__}", file=sys.stderr)
 
@@ -461,10 +657,11 @@ def send_telegram_alerts(
 
 
 def build_portfolio_records(
+    catalog: list[dict[str, str]],
     quotes: dict[str, dict[str, float | None]],
-    config: dict[str, dict[str, float]],
+    config: dict[str, dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Merge live quotes with private portfolio holdings and compute P/L summary."""
+    """Merge live quotes with private portfolio holdings and compute USD/TRY P/L summary."""
     usdtry = (quotes.get("USDTRY=X") or {}).get("price") or 1.0
     records: list[dict[str, Any]] = []
 
@@ -472,8 +669,10 @@ def build_portfolio_records(
     total_cost_usd = 0.0
     active_alerts = 0
 
-    for item in SYMBOL_CATALOG:
+    for item in catalog:
         sym = item["symbol"]
+        if sym == "USDTRY=X":
+            continue
         q = quotes.get(sym, {})
         price = q.get("price")
         prev_close = q.get("prev_close")
@@ -497,7 +696,7 @@ def build_portfolio_records(
         if target_triggered:
             active_alerts += 1
 
-        if sym != "USDTRY=X" and shares > 0 and price is not None:
+        if shares > 0 and price is not None:
             factor = (1.0 / usdtry) if item["currency"] == "TRY" else 1.0
             total_value_usd += market_value * factor
             total_cost_usd += cost_basis * factor
@@ -543,6 +742,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Portföy veri çekme ve şifreleme motoru")
     parser.add_argument("--mock", action="store_true", help="Canlı API yerine test verisi kullan")
+    parser.add_argument("--test-telegram", action="store_true", help="Telegram bağlantı özeti gönder")
     parser.add_argument("--output", type=Path, default=OUTPUT_FILE, help="Şifreli JSON çıktı yolu")
     args = parser.parse_args()
 
@@ -552,22 +752,29 @@ def main() -> int:
         return 1
 
     cooldown_hours = int(os.getenv("ALARM_COOLDOWN_HOURS", "12") or "12")
+    force_summary = args.test_telegram or (
+        os.getenv("TELEGRAM_NOTIFY_ALWAYS", "").strip().lower() in ("1", "true", "yes")
+    )
+
     portfolio_config = load_portfolio_config()
-    symbols = [item["symbol"] for item in SYMBOL_CATALOG]
+    active_catalog = build_active_catalog(portfolio_config)
+    symbols_to_fetch = [item["symbol"] for item in active_catalog] + ["USDTRY=X"]
 
     if args.mock:
         print("[INFO] Test (--mock) modu çalışıyor...")
-        quotes = build_mock_quotes()
+        quotes = build_mock_quotes(active_catalog)
         news = build_mock_news()
     else:
-        print(f"[INFO] {len(symbols)} sembol için canlı veriler çekiliyor...")
-        quotes = fetch_live_quotes(symbols)
+        print(f"[INFO] {len(active_catalog)} sembol + USD/TRY kuru için canlı veriler çekiliyor...")
+        quotes = fetch_live_quotes(symbols_to_fetch)
         print("[INFO] RSS haber başlıkları toplanıyor...")
-        news = fetch_rss_news(SYMBOL_CATALOG)
+        news = fetch_rss_news(active_catalog)
 
-    records, summary = build_portfolio_records(quotes, portfolio_config)
+    records, summary = build_portfolio_records(active_catalog, quotes, portfolio_config)
     previous_alarm_state = decrypt_existing_state(args.output, password)
-    updated_alarm_state = send_telegram_alerts(records, previous_alarm_state, cooldown_hours)
+    updated_alarm_state = send_telegram_alerts(
+        records, summary, previous_alarm_state, cooldown_hours, force_summary=force_summary
+    )
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
