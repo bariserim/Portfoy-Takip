@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import html
 import json
 import os
 import sys
@@ -405,7 +406,8 @@ def send_telegram_alerts(
     now = datetime.now(timezone.utc)
     updated_state = dict(alarm_state)
 
-    triggered_messages: list[str] = []
+    triggered_lines: list[str] = []
+    pending_symbols: list[str] = []
     for asset in assets:
         if not asset.get("target_triggered"):
             continue
@@ -419,32 +421,41 @@ def send_telegram_alerts(
             except ValueError:
                 pass
 
-        currency = asset["currency"]
-        triggered_messages.append(
-            f"• *{sym}* ({asset['name']}): Güncel `{asset['price']:.2f} {currency}` "
-            f"≤ Hedef `{asset['target_buy']:.2f} {currency}`"
+        currency = html.escape(str(asset["currency"]))
+        sym_esc = html.escape(str(sym))
+        name_esc = html.escape(str(asset["name"]))
+        triggered_lines.append(
+            f"• <b>{sym_esc}</b> ({name_esc}): Güncel <code>{asset['price']:.2f} {currency}</code> "
+            f"≤ Hedef <code>{asset['target_buy']:.2f} {currency}</code>"
         )
-        updated_state[sym] = now.isoformat()
+        pending_symbols.append(sym)
 
-    if not triggered_messages:
+    if not triggered_lines:
         return updated_state
 
     if not token or not chat_id:
         print("[INFO] Hedef alış alarmı tetiklendi ancak TELEGRAM_BOT_TOKEN/CHAT_ID tanımlı değil.")
         return updated_state
 
-    text = "📉 *Hedef Alış Alarmı Tetiklendi*\n\n" + "\n".join(triggered_messages)
+    text = "📉 <b>Hedef Alış Alarmı Tetiklendi</b>\n\n" + "\n".join(triggered_lines)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     try:
         resp = requests.post(
             url,
-            json={"chat_id": chat_id, "text": text, "parse_mode": "Markdown"},
+            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
             timeout=REQUEST_TIMEOUT,
         )
-        resp.raise_for_status()
-        print(f"[OK] {len(triggered_messages)} hisse için Telegram bildirimi gönderildi.")
+        if not resp.ok:
+            print(
+                f"[WARN] Telegram API hatası ({resp.status_code}): {resp.text}",
+                file=sys.stderr,
+            )
+            return updated_state
+        for sym in pending_symbols:
+            updated_state[sym] = now.isoformat()
+        print(f"[OK] {len(triggered_lines)} hisse için Telegram bildirimi gönderildi.")
     except Exception as exc:
-        print(f"[WARN] Telegram bildirimi gönderilemedi: {exc}", file=sys.stderr)
+        print(f"[WARN] Telegram bildirimi gönderilemedi: {type(exc).__name__}", file=sys.stderr)
 
     return updated_state
 
