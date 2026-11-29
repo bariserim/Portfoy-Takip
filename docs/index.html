@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portföy Takip — Şifreli Finans Panosu</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192235;
+      --border: #26324a;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162136 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Lock Screen */
+    .lock-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .lock-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="password"],
+    input[type="search"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--accent);
+      color: #04131f;
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      color: #fca5a5;
+      font-size: 13px;
+    }
+
+    /* Dashboard */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-box {
+      width: 260px;
+      max-width: 100%;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tr.row-alert td { background: rgba(245, 158, 11, 0.06); }
+
+    .sym-cell { font-weight: 700; }
+    .sub-name { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neu { color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge-alert { background: var(--amber-soft); color: var(--amber); }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-muted { background: var(--surface-2); color: var(--muted); }
+
+    /* News Feed */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .news-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .news-title {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+
+    .news-title:hover { color: var(--accent); text-decoration: underline; }
+
+    .news-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-value { font-size: 19px; }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Şifre Ekranı -->
+  <section id="lock-screen" class="lock-wrapper">
+    <div class="lock-card">
+      <div class="lock-badge">🔒 AES-256-GCM İstemci Şifrelemesi</div>
+      <h1>Portföy Takip Panosu</h1>
+      <p>Veriler yalnızca tarayıcınızda şifresi çözülerek görüntülenir. Parolanız hiçbir sunucuya gönderilmez.</p>
+      <form id="unlock-form" class="input-group">
+        <input id="password-input" type="password" placeholder="Pano şifrenizi girin" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary" id="unlock-btn">Kilidi Aç</button>
+      </form>
+      <div id="lock-error" class="error-msg hidden"></div>
+    </div>
+  </section>
+
+  <!-- Ana Pano -->
+  <main id="dashboard" class="container hidden">
+    <header>
+      <div class="title-block">
+        <h1>📊 Kişisel Portföy &amp; Haber Panosu</h1>
+        <div class="meta-line">
+          <span id="meta-updated">Güncelleme: —</span>
+          <span class="pill" id="meta-usdtry">USD/TRY: —</span>
+          <span class="pill" id="meta-mode">Mod: —</span>
+        </div>
+      </div>
+      <button id="lock-btn" class="btn btn-ghost">🔒 Kilitle</button>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Değer</div>
+        <div class="kpi-value" id="kpi-value-usd">$0.00</div>
+        <div class="kpi-sub" id="kpi-value-try">₺0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Maliyet</div>
+        <div class="kpi-value" id="kpi-cost-usd">$0.00</div>
+        <div class="kpi-sub" id="kpi-tracked-count">0 varlık izleniyor</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Kâr / Zarar</div>
+        <div class="kpi-value" id="kpi-pnl-usd">$0.00</div>
+        <div class="kpi-sub" id="kpi-pnl-pct">%0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hedef Alış Alarmları</div>
+        <div class="kpi-value" id="kpi-alerts">0</div>
+        <div class="kpi-sub">Güncel fiyat ≤ Hedef fiyat</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="portfolio" role="tab">1. Portföy &amp; Alarmlar</button>
+      <button class="tab-btn" data-tab="news" role="tab">2. Haberler &amp; Duyurular</button>
+    </nav>
+
+    <!-- 1. Sekme: Portföy -->
+    <section id="tab-portfolio">
+      <div class="toolbar">
+        <div class="filter-chips" id="portfolio-filters">
+          <button class="chip active" data-filter="ALL">Tümü</button>
+          <button class="chip" data-filter="ABD">ABD</button>
+          <button class="chip" data-filter="BIST">BIST</button>
+          <button class="chip" data-filter="Kripto & Kur">Kripto &amp; Kur</button>
+          <button class="chip" data-filter="ALERTS">🔔 Alarmlar</button>
+          <button class="chip" data-filter="HOLDINGS">💼 Pozisyonlarım</button>
+        </div>
+        <input id="asset-search" class="search-box" type="search" placeholder="Sembol veya şirket ara..." />
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sembol</th>
+                <th>Piyasa</th>
+                <th>Güncel Fiyat</th>
+                <th>Günlük</th>
+                <th>Adet</th>
+                <th>Ort. Maliyet</th>
+                <th>Değer</th>
+                <th>Kâr / Zarar</th>
+                <th>Hedef Alış &amp; Alarm</th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sekme: Haberler -->
+    <section id="tab-news" class="hidden">
+      <div class="toolbar">
+        <div class="filter-chips" id="news-cat-filters">
+          <button class="chip active" data-news-cat="ALL">Tümü</button>
+          <button class="chip" data-news-cat="ABD">ABD</button>
+          <button class="chip" data-news-cat="BIST">BIST</button>
+          <button class="chip" data-news-cat="Kripto & Kur">Kripto &amp; Kur</button>
+        </div>
+        <input id="news-search" class="search-box" type="search" placeholder="Haber veya sembol filtrele..." />
+      </div>
+      <div id="news-grid" class="news-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      data: null,
+      assetFilter: "ALL",
+      assetQuery: "",
+      newsCategory: "ALL",
+      newsQuery: "",
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decryptEnvelope(envelope, password) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(envelope.salt),
+          iterations: envelope.iterations || 200000,
+          hash: "SHA-256",
+        },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
+        aesKey,
+        b64ToBytes(envelope.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    function fmtMoney(val, currency = "USD") {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const prefix = currency === "TRY" ? "₺" : "$";
+      return `${prefix}${Number(val).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: Math.abs(val) < 10 ? 4 : 2,
+      })}`;
+    }
+
+    function fmtPct(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}%${Number(val).toFixed(2)}`;
+    }
+
+    function pctClass(val) {
+      if (val === null || val === undefined || val === 0) return "neu";
+      return val > 0 ? "pos" : "neg";
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? iso
+        : d.toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function renderSummary(data) {
+      const s = data.summary || {};
+      $("meta-updated").textContent = `Son güncelleme: ${formatDate(data.generated_at)}`;
+      $("meta-usdtry").textContent = `USD/TRY: ₺${Number(s.usdtry || 0).toFixed(2)}`;
+      $("meta-mode").textContent = data.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
+
+      $("kpi-value-usd").textContent = fmtMoney(s.total_value_usd, "USD");
+      $("kpi-value-try").textContent = fmtMoney(s.total_value_try, "TRY");
+      $("kpi-cost-usd").textContent = fmtMoney(s.total_cost_usd, "USD");
+      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} sembol izleniyor`;
+
+      const pnlEl = $("kpi-pnl-usd");
+      pnlEl.textContent = fmtMoney(s.total_pnl_usd, "USD");
+      pnlEl.className = `kpi-value ${pctClass(s.total_pnl_usd)}`;
+
+      const pnlPctEl = $("kpi-pnl-pct");
+      pnlPctEl.textContent = `${fmtPct(s.total_pnl_pct)} (${fmtMoney(s.total_pnl_try, "TRY")})`;
+      pnlPctEl.className = `kpi-sub ${pctClass(s.total_pnl_pct)}`;
+
+      const alertsEl = $("kpi-alerts");
+      alertsEl.textContent = String(s.active_alerts || 0);
+      alertsEl.className = `kpi-value ${s.active_alerts > 0 ? "pos" : ""}`;
+    }
+
+    function renderPortfolioTable() {
+      const tbody = $("portfolio-tbody");
+      tbody.replaceChildren();
+      const assets = (state.data && state.data.assets) || [];
+      const q = state.assetQuery.trim().toLowerCase();
+
+      const filtered = assets.filter((a) => {
+        if (state.assetFilter === "ALERTS" && !a.target_triggered) return false;
+        if (state.assetFilter === "HOLDINGS" && !(a.shares > 0)) return false;
+        if (
+          !["ALL", "ALERTS", "HOLDINGS"].includes(state.assetFilter) &&
+          a.category !== state.assetFilter
+        ) {
+          return false;
+        }
+        if (q) {
+          const hay = `${a.symbol} ${a.name} ${a.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 9;
+        td.className = "empty-state";
+        td.textContent = "Filtreye uygun varlık bulunamadı.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const a of filtered) {
+        const tr = document.createElement("tr");
+        if (a.target_triggered) tr.className = "row-alert";
+
+        // Sembol & İsim
+        const tdSym = document.createElement("td");
+        tdSym.className = "sym-cell";
+        tdSym.textContent = a.symbol;
+        const sub = document.createElement("span");
+        sub.className = "sub-name";
+        sub.textContent = a.name;
+        tdSym.appendChild(sub);
+        tr.appendChild(tdSym);
+
+        // Piyasa
+        const tdCat = document.createElement("td");
+        tdCat.textContent = a.category;
+        tr.appendChild(tdCat);
+
+        // Güncel Fiyat
+        const tdPrice = document.createElement("td");
+        tdPrice.textContent = fmtMoney(a.price, a.currency);
+        tr.appendChild(tdPrice);
+
+        // Günlük %
+        const tdChg = document.createElement("td");
+        tdChg.className = pctClass(a.change_pct);
+        tdChg.textContent = fmtPct(a.change_pct);
+        tr.appendChild(tdChg);
+
+        // Adet
+        const tdShares = document.createElement("td");
+        tdShares.textContent = a.shares > 0 ? String(a.shares) : "—";
+        tr.appendChild(tdShares);
+
+        // Ort. Maliyet
+        const tdCost = document.createElement("td");
+        tdCost.textContent = a.avg_cost > 0 ? fmtMoney(a.avg_cost, a.currency) : "—";
+        tr.appendChild(tdCost);
+
+        // Değer
+        const tdVal = document.createElement("td");
+        tdVal.textContent = a.shares > 0 ? fmtMoney(a.market_value, a.currency) : "—";
+        tr.appendChild(tdVal);
+
+        // Kâr / Zarar
+        const tdPnl = document.createElement("td");
+        if (a.shares > 0 && a.avg_cost > 0) {
+          tdPnl.className = pctClass(a.pnl);
+          tdPnl.textContent = `${fmtMoney(a.pnl, a.currency)} (${fmtPct(a.pnl_pct)})`;
+        } else {
+          tdPnl.className = "neu";
+          tdPnl.textContent = "—";
+        }
+        tr.appendChild(tdPnl);
+
+        // Hedef Alış & Alarm
+        const tdTarget = document.createElement("td");
+        const badge = document.createElement("span");
+        if (a.target_buy > 0) {
+          if (a.target_triggered) {
+            badge.className = "badge badge-alert";
+            badge.textContent = `🔔 ALIM HEDEFİNDE (${fmtMoney(a.target_buy, a.currency)})`;
+          } else {
+            badge.className = "badge badge-ok";
+            badge.textContent = `Hedef: ${fmtMoney(a.target_buy, a.currency)}`;
+          }
+        } else {
+          badge.className = "badge badge-muted";
+          badge.textContent = "Hedef yok";
+        }
+        tdTarget.appendChild(badge);
+        tr.appendChild(tdTarget);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderNews() {
+      const grid = $("news-grid");
+      grid.replaceChildren();
+      const news = (state.data && state.data.news) || [];
+      const q = state.newsQuery.trim().toLowerCase();
+
+      const filtered = news.filter((n) => {
+        if (state.newsCategory !== "ALL" && n.category !== state.newsCategory) return false;
+        if (q) {
+          const hay = `${n.symbol} ${n.title} ${n.source}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Filtreye uygun güncel haber bulunamadı.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = "news-card";
+
+        const top = document.createElement("div");
+        top.className = "news-top";
+        const symBadge = document.createElement("span");
+        symBadge.className = "pill";
+        symBadge.textContent = item.symbol;
+        const catSpan = document.createElement("span");
+        catSpan.className = "neu";
+        catSpan.textContent = item.category;
+        top.append(symBadge, catSpan);
+
+        const link = document.createElement("a");
+        link.className = "news-title";
+        link.href = safeHttpUrl(item.link);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.title;
+
+        const footer = document.createElement("div");
+        footer.className = "news-footer";
+        const src = document.createElement("span");
+        src.textContent = item.source || "RSS";
+        const dt = document.createElement("span");
+        dt.textContent = formatDate(item.published_at);
+        footer.append(src, dt);
+
+        card.append(top, link, footer);
+        grid.appendChild(card);
+      }
+    }
+
+    function showError(msg) {
+      const err = $("lock-error");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    $("unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("lock-error").classList.add("hidden");
+      const password = $("password-input").value;
+      const btn = $("unlock-btn");
+      btn.disabled = true;
+      btn.textContent = "Çözülüyor...";
+
+      try {
+        const resp = await fetch("./data.enc.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error("Şifreli veri dosyası (data.enc.json) bulunamadı.");
+        const envelope = await resp.json();
+        state.data = await decryptEnvelope(envelope, password);
+
+        $("lock-screen").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        $("password-input").value = "";
+        renderSummary(state.data);
+        renderPortfolioTable();
+        renderNews();
+      } catch (err) {
+        console.error(err);
+        showError("Şifre hatalı veya veri dosyası çözülemedi.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kilidi Aç";
+      }
+    });
+
+    $("lock-btn").addEventListener("click", () => {
+      state.data = null;
+      $("dashboard").classList.add("hidden");
+      $("lock-screen").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("tab-portfolio").classList.toggle("hidden", tab !== "portfolio");
+        $("tab-news").classList.toggle("hidden", tab !== "news");
+      });
+    });
+
+    $("portfolio-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#portfolio-filters .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.assetFilter = chip.dataset.filter;
+      renderPortfolioTable();
+    });
+
+    $("asset-search").addEventListener("input", (e) => {
+      state.assetQuery = e.target.value;
+      renderPortfolioTable();
+    });
+
+    $("news-cat-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#news-cat-filters .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.newsCategory = chip.dataset.newsCat;
+      renderNews();
+    });
+
+    $("news-search").addEventListener("input", (e) => {
+      state.newsQuery = e.target.value;
+      renderNews();
+    });
+  </script>
+</body>
+</html>
