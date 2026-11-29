@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portföy Takip — Şifreli Finans Panosu</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Finans &amp; Piyasa İzleme Panosu</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -88,14 +89,16 @@
 
     input[type="password"],
     input[type="search"],
+    input[type="text"],
+    input[type="number"],
     select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
+      padding: 10px 13px;
+      font-size: 13.5px;
       outline: none;
       transition: border-color 0.2s;
     }
@@ -108,8 +111,8 @@
       cursor: pointer;
       border: none;
       border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 14px;
+      padding: 10px 15px;
+      font-size: 13.5px;
       font-weight: 600;
       transition: opacity 0.15s, transform 0.1s;
     }
@@ -124,6 +127,16 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
 
     .error-msg {
       margin-top: 12px;
@@ -136,7 +149,7 @@
 
     /* Dashboard */
     .container {
-      max-width: 1260px;
+      max-width: 1360px;
       margin: 0 auto;
       padding: 20px 16px 48px;
     }
@@ -272,9 +285,68 @@
       color: var(--accent);
     }
 
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .search-box {
-      width: 260px;
+      width: 240px;
       max-width: 100%;
+    }
+
+    /* Trade / Add Panel */
+    .trade-panel {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .trade-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .trade-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .trade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-box label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .trade-preview {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     /* Table */
@@ -283,6 +355,25 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .group-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .group-banner span.group-meta {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
     }
 
     .table-scroll {
@@ -297,16 +388,16 @@
     }
 
     th, td {
-      padding: 12px 14px;
+      padding: 11px 13px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
     th {
-      background: var(--surface-2);
+      background: rgba(25, 34, 53, 0.75);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -319,8 +410,8 @@
     .sym-cell { font-weight: 700; }
     .sub-name { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
 
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
     .neu { color: var(--muted); }
 
     .badge {
@@ -333,6 +424,11 @@
     .badge-alert { background: var(--amber-soft); color: var(--amber); }
     .badge-ok { background: var(--green-soft); color: var(--green); }
     .badge-muted { background: var(--surface-2); color: var(--muted); }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
 
     /* News Feed */
     .news-grid {
@@ -395,7 +491,7 @@
   <section id="lock-screen" class="lock-wrapper">
     <div class="lock-card">
       <div class="lock-badge">🔒 AES-256-GCM İstemci Şifrelemesi</div>
-      <h1>Portföy Takip Panosu</h1>
+      <h1>Finans &amp; Piyasa Panosu</h1>
       <p>Veriler yalnızca tarayıcınızda şifresi çözülerek görüntülenir. Parolanız hiçbir sunucuya gönderilmez.</p>
       <form id="unlock-form" class="input-group">
         <input id="password-input" type="password" placeholder="Pano şifrenizi girin" autocomplete="current-password" required />
@@ -416,7 +512,10 @@
           <span class="pill" id="meta-mode">Mod: —</span>
         </div>
       </div>
-      <button id="lock-btn" class="btn btn-ghost">🔒 Kilitle</button>
+      <div class="toolbar-right">
+        <button id="copy-config-btn" class="btn btn-ghost" title="GitHub Secrets için güncel JSON kopyala">📋 Config Kopyala</button>
+        <button id="lock-btn" class="btn btn-ghost">🔒 Kilitle</button>
+      </div>
     </header>
 
     <section class="kpi-grid">
@@ -454,33 +553,70 @@
           <button class="chip active" data-filter="ALL">Tümü</button>
           <button class="chip" data-filter="ABD">ABD</button>
           <button class="chip" data-filter="BIST">BIST</button>
-          <button class="chip" data-filter="Kripto & Kur">Kripto &amp; Kur</button>
+          <button class="chip" data-filter="Kripto">Kripto</button>
           <button class="chip" data-filter="ALERTS">🔔 Alarmlar</button>
           <button class="chip" data-filter="HOLDINGS">💼 Pozisyonlarım</button>
         </div>
-        <input id="asset-search" class="search-box" type="search" placeholder="Sembol veya şirket ara..." />
-      </div>
-
-      <div class="table-card">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Sembol</th>
-                <th>Piyasa</th>
-                <th>Güncel Fiyat</th>
-                <th>Günlük</th>
-                <th>Adet</th>
-                <th>Ort. Maliyet</th>
-                <th>Değer</th>
-                <th>Kâr / Zarar</th>
-                <th>Hedef Alış &amp; Alarm</th>
-              </tr>
-            </thead>
-            <tbody id="portfolio-tbody"></tbody>
-          </table>
+        <div class="toolbar-right">
+          <button id="toggle-trade-btn" class="btn btn-primary">+ Hisse / Alım Ekle</button>
+          <input id="asset-search" class="search-box" type="search" placeholder="Sembol veya şirket ara..." />
         </div>
       </div>
+
+      <!-- Yeni Hisse / Üzerine Ekleme Paneli -->
+      <div id="trade-panel" class="trade-panel hidden">
+        <div class="trade-header">
+          <div class="trade-title" id="trade-panel-title">➕ Yeni Varlık Ekle / Mevcut Pozisyona Alım Yap</div>
+          <span class="pill" id="detected-market-badge">Piyasa: Otomatik Algılanacak</span>
+        </div>
+        <form id="trade-form">
+          <div class="trade-grid">
+            <div class="field-box">
+              <label for="trade-symbol">Sembol (Örn: NVDA, THYAO, BTC)</label>
+              <input id="trade-symbol" type="text" placeholder="Sembol yazın..." required />
+            </div>
+            <div class="field-box">
+              <label for="trade-market">Piyasa (Otomatik)</label>
+              <select id="trade-market">
+                <option value="AUTO">Otomatik Algıla</option>
+                <option value="ABD">ABD ($)</option>
+                <option value="BIST">BIST (₺)</option>
+                <option value="Kripto">Kripto ($)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label for="trade-shares">Alınan Adet / Miktar</label>
+              <input id="trade-shares" type="number" step="any" min="0" placeholder="Örn: 10" required />
+            </div>
+            <div class="field-box">
+              <label for="trade-cost-mode">Giriş Türü</label>
+              <select id="trade-cost-mode">
+                <option value="unit">Birim Alış Fiyatı</option>
+                <option value="total">Toplam Alış Tutarı</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label for="trade-price" id="trade-price-label">Birim Alış Maliyeti</label>
+              <input id="trade-price" type="number" step="any" min="0" placeholder="Örn: 145.50" required />
+            </div>
+            <div class="field-box">
+              <label for="trade-target">Hedef Alış Fiyatı (Opsiyonel)</label>
+              <input id="trade-target" type="number" step="any" min="0" placeholder="Opsiyonel" />
+            </div>
+            <div class="field-box" style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Kaydet</button>
+              <button type="button" id="close-trade-btn" class="btn btn-ghost">İptal</button>
+            </div>
+          </div>
+          <div id="trade-preview" class="trade-preview">
+            <span id="trade-preview-text">Sembol, adet ve maliyet girdiğinizde yeni ağırlıklı ortalama maliyet burada hesaplanır.</span>
+            <button type="button" id="reset-overrides-btn" class="btn btn-ghost btn-sm">Yerel Değişiklikleri Sıfırla</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tablo Konteyneri (Tümü sekmesinde 3 ayrı grup, diğerlerinde tek tablo) -->
+      <div id="portfolio-tables-container"></div>
     </section>
 
     <!-- 2. Sekme: Haberler -->
@@ -490,7 +626,7 @@
           <button class="chip active" data-news-cat="ALL">Tümü</button>
           <button class="chip" data-news-cat="ABD">ABD</button>
           <button class="chip" data-news-cat="BIST">BIST</button>
-          <button class="chip" data-news-cat="Kripto & Kur">Kripto &amp; Kur</button>
+          <button class="chip" data-news-cat="Kripto">Kripto</button>
         </div>
         <input id="news-search" class="search-box" type="search" placeholder="Haber veya sembol filtrele..." />
       </div>
@@ -499,8 +635,28 @@
   </main>
 
   <script>
+    const OVERRIDES_KEY = "portfoy_user_overrides_v1";
+
+    const KNOWN_BIST = new Set([
+      "SASA", "BINHO", "CANTE", "MARTI", "THYAO", "PGSUS", "ASELS", "KCHOL",
+      "AKBNK", "GARAN", "YKBNK", "ISCTR", "SAHOL", "TUPRS", "EREGL", "BIMAS",
+      "MGROS", "TCELL", "TTKOM", "SISE", "FROTO", "TOASO", "ENKAI", "EKGYO",
+      "KOZAL", "PETKM", "ASTOR", "KONTR", "GESAN", "EUPWR", "SMRTG", "MIATK",
+      "REEDR", "HEKTS", "GUBRF", "OYAKC", "CIMSA", "AKSEN", "ODAS", "ZOREN",
+      "ANSGR", "RAYSG", "BRKO"
+    ]);
+
+    const KNOWN_CRYPTO = new Set([
+      "BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "DOGE", "DOT", "LINK",
+      "MATIC", "POL", "ARB", "OP", "SUI", "APT", "NEAR", "ATOM", "LTC",
+      "BCH", "UNI", "AAVE", "RENDER", "FET", "INJ", "TIA", "SEI", "PEPE",
+      "SHIB", "BNB", "TON", "TRX", "XLM", "GRT", "CHZ"
+    ]);
+
     const state = {
-      data: null,
+      rawData: null,
+      assets: [],
+      summary: {},
       assetFilter: "ALL",
       assetQuery: "",
       newsCategory: "ALL",
@@ -508,6 +664,130 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function loadOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveOverrides(obj) {
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(obj));
+    }
+
+    function detectMarketInfo(rawInput, manualChoice = "AUTO") {
+      const clean = String(rawInput || "").trim().toUpperCase();
+      const base = clean.split(".")[0].split("-")[0];
+      let category = "ABD";
+
+      if (manualChoice && manualChoice !== "AUTO") {
+        category = manualChoice;
+      } else if (clean.endsWith(".IS") || KNOWN_BIST.has(base)) {
+        category = "BIST";
+      } else if (clean.endsWith("-USD") || clean.endsWith("-USDT") || KNOWN_CRYPTO.has(base)) {
+        category = "Kripto";
+      }
+
+      let symbol = clean;
+      if (base) {
+        if (category === "BIST") symbol = `${base}.IS`;
+        else if (category === "Kripto") symbol = `${base}-USD`;
+        else symbol = base;
+      }
+
+      const currency = category === "BIST" ? "TRY" : "USD";
+      return { symbol, base, category, currency };
+    }
+
+    function recomputePortfolio() {
+      if (!state.rawData) return;
+      const overrides = loadOverrides();
+      const usdtry = Number((state.rawData.summary && state.rawData.summary.usdtry) || 1);
+      const baseAssets = (state.rawData.assets || []).filter((a) => a.symbol !== "USDTRY=X");
+
+      const map = new Map();
+      for (const a of baseAssets) {
+        map.set(a.symbol.toUpperCase(), { ...a });
+      }
+
+      for (const [sym, ov] of Object.entries(overrides)) {
+        if (ov && ov.deleted) {
+          map.delete(sym);
+          continue;
+        }
+        if (map.has(sym)) {
+          const item = map.get(sym);
+          if (ov.shares !== undefined) item.shares = Number(ov.shares);
+          if (ov.avg_cost !== undefined) item.avg_cost = Number(ov.avg_cost);
+          if (ov.target_buy !== undefined) item.target_buy = Number(ov.target_buy);
+          if (ov.price !== undefined && item.price == null) item.price = Number(ov.price);
+        } else if (ov && !ov.deleted) {
+          map.set(sym, {
+            symbol: sym,
+            name: ov.name || sym.split(".")[0].split("-")[0],
+            category: ov.category || "ABD",
+            currency: ov.category === "BIST" ? "TRY" : "USD",
+            price: ov.price != null ? Number(ov.price) : Number(ov.avg_cost || 0),
+            change_pct: 0,
+            shares: Number(ov.shares || 0),
+            avg_cost: Number(ov.avg_cost || 0),
+            target_buy: Number(ov.target_buy || 0),
+          });
+        }
+      }
+
+      let totalValueUsd = 0;
+      let totalCostUsd = 0;
+      let activeAlerts = 0;
+      const computed = [];
+
+      for (const item of map.values()) {
+        const price = item.price != null ? Number(item.price) : null;
+        const shares = Number(item.shares || 0);
+        const avgCost = Number(item.avg_cost || 0);
+        const targetBuy = Number(item.target_buy || 0);
+
+        const marketValue = price != null && shares > 0 ? price * shares : 0;
+        const costBasis = avgCost > 0 && shares > 0 ? avgCost * shares : 0;
+        const pnl = costBasis > 0 ? marketValue - costBasis : 0;
+        const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : null;
+        const targetTriggered = Boolean(price != null && targetBuy > 0 && price <= targetBuy);
+
+        if (targetTriggered) activeAlerts += 1;
+        if (shares > 0 && price != null) {
+          const factor = item.currency === "TRY" ? 1 / usdtry : 1;
+          totalValueUsd += marketValue * factor;
+          totalCostUsd += costBasis * factor;
+        }
+
+        computed.push({
+          ...item,
+          market_value: marketValue,
+          cost_basis: costBasis,
+          pnl,
+          pnl_pct: pnlPct,
+          target_triggered: targetTriggered,
+        });
+      }
+
+      const totalPnlUsd = totalValueUsd - totalCostUsd;
+      const totalPnlPct = totalCostUsd > 0 ? (totalPnlUsd / totalCostUsd) * 100 : 0;
+
+      state.assets = computed;
+      state.summary = {
+        usdtry,
+        total_value_usd: totalValueUsd,
+        total_value_try: totalValueUsd * usdtry,
+        total_cost_usd: totalCostUsd,
+        total_pnl_usd: totalPnlUsd,
+        total_pnl_try: totalPnlUsd * usdtry,
+        total_pnl_pct: totalPnlPct,
+        active_alerts: activeAlerts,
+        tracked_count: computed.length,
+      };
+    }
 
     function b64ToBytes(b64) {
       const bin = atob(b64);
@@ -582,16 +862,16 @@
         : d.toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
     }
 
-    function renderSummary(data) {
-      const s = data.summary || {};
-      $("meta-updated").textContent = `Son güncelleme: ${formatDate(data.generated_at)}`;
+    function renderSummary() {
+      const s = state.summary || {};
+      $("meta-updated").textContent = `Son güncelleme: ${formatDate(state.rawData && state.rawData.generated_at)}`;
       $("meta-usdtry").textContent = `USD/TRY: ₺${Number(s.usdtry || 0).toFixed(2)}`;
-      $("meta-mode").textContent = data.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
+      $("meta-mode").textContent = state.rawData && state.rawData.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
 
       $("kpi-value-usd").textContent = fmtMoney(s.total_value_usd, "USD");
       $("kpi-value-try").textContent = fmtMoney(s.total_value_try, "TRY");
       $("kpi-cost-usd").textContent = fmtMoney(s.total_cost_usd, "USD");
-      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} sembol izleniyor`;
+      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} varlık izleniyor`;
 
       const pnlEl = $("kpi-pnl-usd");
       pnlEl.textContent = fmtMoney(s.total_pnl_usd, "USD");
@@ -606,121 +886,232 @@
       alertsEl.className = `kpi-value ${s.active_alerts > 0 ? "pos" : ""}`;
     }
 
-    function renderPortfolioTable() {
-      const tbody = $("portfolio-tbody");
-      tbody.replaceChildren();
-      const assets = (state.data && state.data.assets) || [];
-      const q = state.assetQuery.trim().toLowerCase();
+    function buildSectionTable(rows, showTlColumn, bannerTitle = null) {
+      const card = document.createElement("div");
+      card.className = "table-card";
+      const usdtry = Number(state.summary.usdtry || 1);
 
-      const filtered = assets.filter((a) => {
-        if (state.assetFilter === "ALERTS" && !a.target_triggered) return false;
-        if (state.assetFilter === "HOLDINGS" && !(a.shares > 0)) return false;
-        if (
-          !["ALL", "ALERTS", "HOLDINGS"].includes(state.assetFilter) &&
-          a.category !== state.assetFilter
-        ) {
-          return false;
-        }
-        if (q) {
-          const hay = `${a.symbol} ${a.name} ${a.category}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      if (bannerTitle) {
+        const banner = document.createElement("div");
+        banner.className = "group-banner";
+        const left = document.createElement("span");
+        left.textContent = bannerTitle;
+        const right = document.createElement("span");
+        right.className = "group-meta";
+        const secValUsd = rows.reduce((acc, r) => {
+          if (!(r.shares > 0) || r.price == null) return acc;
+          return acc + (r.currency === "TRY" ? r.market_value / usdtry : r.market_value);
+        }, 0);
+        right.textContent = `${rows.length} varlık • Toplam: ${fmtMoney(secValUsd, "USD")} (${fmtMoney(secValUsd * usdtry, "TRY")})`;
+        banner.append(left, right);
+        card.appendChild(banner);
+      }
 
-      if (!filtered.length) {
+      const scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      const table = document.createElement("table");
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const headers = [
+        "Sembol",
+        "Piyasa",
+        "Güncel Fiyat",
+        "Günlük",
+        "Adet",
+        "Ort. Maliyet",
+        "Değer",
+        "Kâr / Zarar",
+      ];
+      if (showTlColumn) headers.push("Değer / Kar-Zarar (TL)");
+      headers.push("Hedef Alış & Alarm", "İşlem");
+
+      for (const h of headers) {
+        const th = document.createElement("th");
+        th.textContent = h;
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      if (!rows.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 9;
+        td.colSpan = headers.length;
         td.className = "empty-state";
-        td.textContent = "Filtreye uygun varlık bulunamadı.";
+        td.textContent = "Bu bölümde gösterilecek varlık bulunamadı.";
         tr.appendChild(td);
         tbody.appendChild(tr);
+      } else {
+        for (const a of rows) {
+          const tr = document.createElement("tr");
+          if (a.target_triggered) tr.className = "row-alert";
+
+          // Sembol & Ad
+          const tdSym = document.createElement("td");
+          tdSym.className = "sym-cell";
+          tdSym.textContent = a.symbol;
+          const sub = document.createElement("span");
+          sub.className = "sub-name";
+          sub.textContent = a.name;
+          tdSym.appendChild(sub);
+          tr.appendChild(tdSym);
+
+          // Piyasa
+          const tdCat = document.createElement("td");
+          tdCat.textContent = a.category;
+          tr.appendChild(tdCat);
+
+          // Güncel Fiyat
+          const tdPrice = document.createElement("td");
+          tdPrice.textContent = fmtMoney(a.price, a.currency);
+          tr.appendChild(tdPrice);
+
+          // Günlük
+          const tdChg = document.createElement("td");
+          tdChg.className = pctClass(a.change_pct);
+          tdChg.textContent = fmtPct(a.change_pct);
+          tr.appendChild(tdChg);
+
+          // Adet
+          const tdShares = document.createElement("td");
+          tdShares.textContent = a.shares > 0 ? Number(a.shares).toLocaleString("tr-TR", { maximumFractionDigits: 6 }) : "—";
+          tr.appendChild(tdShares);
+
+          // Ort. Maliyet
+          const tdCost = document.createElement("td");
+          tdCost.textContent = a.avg_cost > 0 ? fmtMoney(a.avg_cost, a.currency) : "—";
+          tr.appendChild(tdCost);
+
+          // Değer
+          const tdVal = document.createElement("td");
+          tdVal.textContent = a.shares > 0 ? fmtMoney(a.market_value, a.currency) : "—";
+          tr.appendChild(tdVal);
+
+          // Kâr / Zarar
+          const tdPnl = document.createElement("td");
+          if (a.shares > 0 && a.avg_cost > 0) {
+            tdPnl.className = pctClass(a.pnl);
+            tdPnl.textContent = `${fmtMoney(a.pnl, a.currency)} (${fmtPct(a.pnl_pct)})`;
+          } else {
+            tdPnl.className = "neu";
+            tdPnl.textContent = "—";
+          }
+          tr.appendChild(tdPnl);
+
+          // Değer / Kar-Zarar (TL) - ABD ve Kripto için
+          if (showTlColumn) {
+            const tdTl = document.createElement("td");
+            if (a.shares > 0 && a.avg_cost > 0 && a.currency === "USD") {
+              const valTry = a.market_value * usdtry;
+              const pnlTry = a.pnl * usdtry;
+              const valSpan = document.createElement("span");
+              valSpan.textContent = `${fmtMoney(valTry, "TRY")} / `;
+              const pnlSpan = document.createElement("span");
+              pnlSpan.className = pctClass(pnlTry);
+              const sign = pnlTry > 0 ? "+" : "";
+              pnlSpan.textContent = `${sign}${fmtMoney(pnlTry, "TRY")}`;
+              tdTl.append(valSpan, pnlSpan);
+            } else {
+              tdTl.className = "neu";
+              tdTl.textContent = "—";
+            }
+            tr.appendChild(tdTl);
+          }
+
+          // Hedef Alış & Alarm
+          const tdTarget = document.createElement("td");
+          const badge = document.createElement("span");
+          if (a.target_buy > 0) {
+            if (a.target_triggered) {
+              badge.className = "badge badge-alert";
+              badge.textContent = `🔔 ALIM HEDEFİNDE (${fmtMoney(a.target_buy, a.currency)})`;
+            } else {
+              badge.className = "badge badge-ok";
+              badge.textContent = `Hedef: ${fmtMoney(a.target_buy, a.currency)}`;
+            }
+          } else {
+            badge.className = "badge badge-muted";
+            badge.textContent = "Hedef yok";
+          }
+          tdTarget.appendChild(badge);
+          tr.appendChild(tdTarget);
+
+          // İşlem (+ Alım / Sil)
+          const tdAct = document.createElement("td");
+          const actWrap = document.createElement("div");
+          actWrap.className = "row-actions";
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn btn-ghost btn-sm";
+          addBtn.textContent = "+ Alım";
+          addBtn.title = "Bu pozisyonun üzerine ekle ve maliyeti güncelle";
+          addBtn.addEventListener("click", () => openTradeForSymbol(a));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Sil";
+          delBtn.title = "Satılan varlığı listeden kaldır";
+          delBtn.addEventListener("click", () => deleteAsset(a.symbol));
+
+          actWrap.append(addBtn, delBtn);
+          tdAct.appendChild(actWrap);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        }
+      }
+
+      table.appendChild(tbody);
+      scroll.appendChild(table);
+      card.appendChild(scroll);
+      return card;
+    }
+
+    function renderPortfolioTables() {
+      const container = $("portfolio-tables-container");
+      container.replaceChildren();
+      const q = state.assetQuery.trim().toLowerCase();
+
+      const matchesSearch = (a) => {
+        if (!q) return true;
+        return `${a.symbol} ${a.name} ${a.category}`.toLowerCase().includes(q);
+      };
+
+      if (state.assetFilter === "ALL") {
+        const groups = [
+          { cat: "ABD", title: "🇺🇸 ABD Borsası", showTl: true },
+          { cat: "BIST", title: "🇹🇷 BIST (Borsa İstanbul)", showTl: false },
+          { cat: "Kripto", title: "🪙 Kripto Varlıklar", showTl: true },
+        ];
+        for (const g of groups) {
+          const rows = state.assets.filter((a) => a.category === g.cat && matchesSearch(a));
+          container.appendChild(buildSectionTable(rows, g.showTl, g.title));
+        }
         return;
       }
 
-      for (const a of filtered) {
-        const tr = document.createElement("tr");
-        if (a.target_triggered) tr.className = "row-alert";
-
-        // Sembol & İsim
-        const tdSym = document.createElement("td");
-        tdSym.className = "sym-cell";
-        tdSym.textContent = a.symbol;
-        const sub = document.createElement("span");
-        sub.className = "sub-name";
-        sub.textContent = a.name;
-        tdSym.appendChild(sub);
-        tr.appendChild(tdSym);
-
-        // Piyasa
-        const tdCat = document.createElement("td");
-        tdCat.textContent = a.category;
-        tr.appendChild(tdCat);
-
-        // Güncel Fiyat
-        const tdPrice = document.createElement("td");
-        tdPrice.textContent = fmtMoney(a.price, a.currency);
-        tr.appendChild(tdPrice);
-
-        // Günlük %
-        const tdChg = document.createElement("td");
-        tdChg.className = pctClass(a.change_pct);
-        tdChg.textContent = fmtPct(a.change_pct);
-        tr.appendChild(tdChg);
-
-        // Adet
-        const tdShares = document.createElement("td");
-        tdShares.textContent = a.shares > 0 ? String(a.shares) : "—";
-        tr.appendChild(tdShares);
-
-        // Ort. Maliyet
-        const tdCost = document.createElement("td");
-        tdCost.textContent = a.avg_cost > 0 ? fmtMoney(a.avg_cost, a.currency) : "—";
-        tr.appendChild(tdCost);
-
-        // Değer
-        const tdVal = document.createElement("td");
-        tdVal.textContent = a.shares > 0 ? fmtMoney(a.market_value, a.currency) : "—";
-        tr.appendChild(tdVal);
-
-        // Kâr / Zarar
-        const tdPnl = document.createElement("td");
-        if (a.shares > 0 && a.avg_cost > 0) {
-          tdPnl.className = pctClass(a.pnl);
-          tdPnl.textContent = `${fmtMoney(a.pnl, a.currency)} (${fmtPct(a.pnl_pct)})`;
-        } else {
-          tdPnl.className = "neu";
-          tdPnl.textContent = "—";
+      const filtered = state.assets.filter((a) => {
+        if (state.assetFilter === "ALERTS" && !a.target_triggered) return false;
+        if (state.assetFilter === "HOLDINGS" && !(a.shares > 0)) return false;
+        if (!["ALERTS", "HOLDINGS"].includes(state.assetFilter) && a.category !== state.assetFilter) {
+          return false;
         }
-        tr.appendChild(tdPnl);
+        return matchesSearch(a);
+      });
 
-        // Hedef Alış & Alarm
-        const tdTarget = document.createElement("td");
-        const badge = document.createElement("span");
-        if (a.target_buy > 0) {
-          if (a.target_triggered) {
-            badge.className = "badge badge-alert";
-            badge.textContent = `🔔 ALIM HEDEFİNDE (${fmtMoney(a.target_buy, a.currency)})`;
-          } else {
-            badge.className = "badge badge-ok";
-            badge.textContent = `Hedef: ${fmtMoney(a.target_buy, a.currency)}`;
-          }
-        } else {
-          badge.className = "badge badge-muted";
-          badge.textContent = "Hedef yok";
-        }
-        tdTarget.appendChild(badge);
-        tr.appendChild(tdTarget);
-
-        tbody.appendChild(tr);
-      }
+      const showTl = state.assetFilter === "ABD" || state.assetFilter === "Kripto";
+      container.appendChild(buildSectionTable(filtered, showTl, null));
     }
 
     function renderNews() {
       const grid = $("news-grid");
       grid.replaceChildren();
-      const news = (state.data && state.data.news) || [];
+      const news = (state.rawData && state.rawData.news) || [];
       const q = state.newsQuery.trim().toLowerCase();
 
       const filtered = news.filter((n) => {
@@ -774,6 +1165,144 @@
       }
     }
 
+    function refreshAll() {
+      recomputePortfolio();
+      renderSummary();
+      renderPortfolioTables();
+      renderNews();
+    }
+
+    function updateTradePreview() {
+      const symInput = $("trade-symbol").value;
+      const manualMarket = $("trade-market").value;
+      const info = detectMarketInfo(symInput, manualMarket);
+      const currSym = info.currency === "TRY" ? "₺" : "$";
+
+      $("detected-market-badge").textContent = info.symbol
+        ? `Algılanan: ${info.category} (${currSym}) → ${info.symbol}`
+        : "Piyasa: Otomatik Algılanacak";
+
+      const mode = $("trade-cost-mode").value;
+      $("trade-price-label").textContent =
+        mode === "total" ? `Toplam Alış Tutarı (${currSym})` : `Birim Alış Maliyeti (${currSym})`;
+
+      const addShares = Number($("trade-shares").value || 0);
+      const inputVal = Number($("trade-price").value || 0);
+      const existing = state.assets.find((a) => a.symbol === info.symbol);
+
+      if (!info.symbol || addShares <= 0 || inputVal <= 0) {
+        $("trade-preview-text").textContent = existing && existing.shares > 0
+          ? `Mevcut Pozisyon (${existing.symbol}): ${existing.shares} adet • Ort. Maliyet: ${fmtMoney(existing.avg_cost, existing.currency)}`
+          : "Sembol, adet ve maliyet girdiğinizde yeni ağırlıklı ortalama maliyet burada hesaplanır.";
+        return;
+      }
+
+      const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
+      const prevShares = existing ? Number(existing.shares || 0) : 0;
+      const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
+
+      const newTotalShares = prevShares + addShares;
+      const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
+
+      $("trade-preview-text").textContent = prevShares > 0
+        ? `Mevcut (${prevShares} adet @ ${fmtMoney(existing.avg_cost, info.currency)}) + Yeni (${addShares} adet) = Toplam ${newTotalShares} adet • Yeni Ort. Maliyet: ${fmtMoney(newAvgCost, info.currency)}`
+        : `Yeni Pozisyon (${info.symbol}): ${newTotalShares} adet • Ort. Maliyet: ${fmtMoney(newAvgCost, info.currency)}`;
+    }
+
+    function openTradeForSymbol(asset) {
+      $("trade-panel").classList.remove("hidden");
+      $("trade-symbol").value = asset.symbol;
+      $("trade-market").value = asset.category;
+      $("trade-shares").value = "";
+      $("trade-price").value = "";
+      $("trade-target").value = asset.target_buy > 0 ? asset.target_buy : "";
+      updateTradePreview();
+      $("trade-shares").focus();
+    }
+
+    function deleteAsset(symbol) {
+      if (!confirm(`${symbol} varlığını portföy tablosundan silmek istiyor musunuz?`)) return;
+      const overrides = loadOverrides();
+      overrides[symbol] = { deleted: true };
+      saveOverrides(overrides);
+      refreshAll();
+    }
+
+    $("trade-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const info = detectMarketInfo($("trade-symbol").value, $("trade-market").value);
+      const addShares = Number($("trade-shares").value || 0);
+      const inputVal = Number($("trade-price").value || 0);
+      const mode = $("trade-cost-mode").value;
+      const targetVal = Number($("trade-target").value || 0);
+
+      if (!info.symbol || addShares <= 0 || inputVal <= 0) return;
+
+      const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
+      const existing = state.assets.find((a) => a.symbol === info.symbol);
+      const prevShares = existing ? Number(existing.shares || 0) : 0;
+      const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
+
+      const newTotalShares = prevShares + addShares;
+      const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
+
+      const overrides = loadOverrides();
+      overrides[info.symbol] = {
+        deleted: false,
+        name: existing ? existing.name : info.base,
+        category: info.category,
+        shares: Number(newTotalShares.toFixed(6)),
+        avg_cost: Number(newAvgCost.toFixed(4)),
+        target_buy: targetVal > 0 ? targetVal : (existing ? existing.target_buy : 0),
+        price: existing && existing.price != null ? existing.price : Number((addedTotalCost / addShares).toFixed(4)),
+      };
+      saveOverrides(overrides);
+
+      $("trade-form").reset();
+      $("trade-market").value = "AUTO";
+      $("trade-panel").classList.add("hidden");
+      refreshAll();
+    });
+
+    ["trade-symbol", "trade-market", "trade-shares", "trade-cost-mode", "trade-price"].forEach((id) => {
+      $(id).addEventListener("input", updateTradePreview);
+      $(id).addEventListener("change", updateTradePreview);
+    });
+
+    $("toggle-trade-btn").addEventListener("click", () => {
+      $("trade-panel").classList.toggle("hidden");
+      updateTradePreview();
+    });
+
+    $("close-trade-btn").addEventListener("click", () => {
+      $("trade-panel").classList.add("hidden");
+    });
+
+    $("reset-overrides-btn").addEventListener("click", () => {
+      if (!confirm("Tarayıcıda yaptığınız ekleme/silme değişiklikleri sıfırlanıp GitHub/Sheets verisine dönülsün mü?")) return;
+      localStorage.removeItem(OVERRIDES_KEY);
+      refreshAll();
+      updateTradePreview();
+    });
+
+    $("copy-config-btn").addEventListener("click", async () => {
+      const exportObj = {};
+      for (const a of state.assets) {
+        exportObj[a.symbol] = {
+          shares: a.shares,
+          avg_cost: a.avg_cost,
+          target_buy: a.target_buy || 0,
+          category: a.category,
+        };
+      }
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(exportObj));
+        alert("Güncel portföy JSON verisi panoya kopyalandı. Dilerseniz GitHub Secrets > PORTFOLIO_CONFIG_JSON alanına yapıştırabilirsiniz.");
+      } catch {
+        alert("Kopyalama başarısız oldu.");
+      }
+    });
+
     function showError(msg) {
       const err = $("lock-error");
       err.textContent = msg;
@@ -792,14 +1321,12 @@
         const resp = await fetch("./data.enc.json", { cache: "no-store" });
         if (!resp.ok) throw new Error("Şifreli veri dosyası (data.enc.json) bulunamadı.");
         const envelope = await resp.json();
-        state.data = await decryptEnvelope(envelope, password);
+        state.rawData = await decryptEnvelope(envelope, password);
 
         $("lock-screen").classList.add("hidden");
         $("dashboard").classList.remove("hidden");
         $("password-input").value = "";
-        renderSummary(state.data);
-        renderPortfolioTable();
-        renderNews();
+        refreshAll();
       } catch (err) {
         console.error(err);
         showError("Şifre hatalı veya veri dosyası çözülemedi.");
@@ -810,7 +1337,7 @@
     });
 
     $("lock-btn").addEventListener("click", () => {
-      state.data = null;
+      state.rawData = null;
       $("dashboard").classList.add("hidden");
       $("lock-screen").classList.remove("hidden");
     });
@@ -831,12 +1358,12 @@
       document.querySelectorAll("#portfolio-filters .chip").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       state.assetFilter = chip.dataset.filter;
-      renderPortfolioTable();
+      renderPortfolioTables();
     });
 
     $("asset-search").addEventListener("input", (e) => {
       state.assetQuery = e.target.value;
-      renderPortfolioTable();
+      renderPortfolioTables();
     });
 
     $("news-cat-filters").addEventListener("click", (e) => {
