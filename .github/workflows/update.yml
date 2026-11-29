@@ -1,10 +1,15 @@
-name: Portföy ve Haber Güncelleme
+name: Portföy & Telegram Otomasyonu
 
 on:
-  workflow_dispatch:
   schedule:
-    # BIST (07:00-15:10 UTC) ve ABD (13:30-21:00 UTC) seans saatleri boyunca hafta içi her 30 dakikada bir
-    - cron: "0,30 7-21 * * 1-5"
+    # Her 30 dakikada bir çalışır; hangi mesajın atılacağına telegram_settings.json karar verir
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Telegram test özeti ve ekran görüntüsü gönder (true/false)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -13,35 +18,39 @@ jobs:
   update-portfolio:
     runs-on: ubuntu-latest
     steps:
-      - name: Repoyu indir
+      - name: Depoyu İndir
         uses: actions/checkout@v4
 
-      - name: Python 3.12 kurulumu
+      - name: Python Kurulumu
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-          cache: "pip"
+          python-version: "3.11"
 
-      - name: Bağımlılıkları yükle
-        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Bağımlılıkları Yükle
+        run: |
+          pip install --upgrade pip
+          pip install yfinance feedparser requests cryptography python-dotenv pillow
 
-      - name: Fiyatları çek, şifrele ve Telegram alarmlarını kontrol et
+      - name: Verileri Çek, Şifrele ve Telegram Bildirimlerini Yönet
         env:
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          GOOGLE_SHEETS_CSV_URL: ${{ secrets.GOOGLE_SHEETS_CSV_URL }}
+          PORTFOLIO_CONFIG_JSON: ${{ secrets.PORTFOLIO_CONFIG_JSON }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PORTFOLIO_CONFIG_JSON: ${{ secrets.PORTFOLIO_CONFIG_JSON }}
-          ALARM_COOLDOWN_HOURS: ${{ vars.ALARM_COOLDOWN_HOURS || '12' }}
-        run: python scripts/fetch_data.py
-
-      - name: Değişen şifreli veriyi repoya kaydet
+          TELEGRAM_SETTINGS_JSON: ${{ secrets.TELEGRAM_SETTINGS_JSON }}
+          FORCE_TEST: ${{ github.event.inputs.test_telegram }}
         run: |
-          if git diff --quiet docs/data.enc.json && [ -z "$(git status --porcelain docs/data.enc.json)" ]; then
-            echo "Değişiklik yok."
-            exit 0
+          if [ "$FORCE_TEST" = "true" ]; then
+            python scripts/fetch_data.py --test-telegram
+          else
+            python scripts/fetch_data.py
           fi
+
+      - name: Şifreli Veriyi Repoya Kaydet
+        run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/data.enc.json
-          git commit -m "chore: update encrypted portfolio data [skip ci]"
+          git diff --staged --quiet || git commit -m "chore: portföy ve haber verileri güncellendi"
           git push
