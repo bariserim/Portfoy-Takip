@@ -104,7 +104,7 @@
     .btn:active { transform: scale(0.99); }
     .btn-primary { background: var(--accent); color: #04131f; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 3px 6px; font-size: 11px; border-radius: 6px; }
+    .btn-sm { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
     .btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
 
     .error-msg {
@@ -122,17 +122,18 @@
       padding: 12px 12px 36px;
     }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
+    /* 3-a, 3-b, 5: Üst başlık satır hizalaması (Hem masaüstü hem mobil) */
+    .top-header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      row-gap: 6px;
+      column-gap: 10px;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       margin-bottom: 12px;
     }
 
-    /* 5-a: Başlık 8pt */
-    .title-block h1 {
+    .header-title {
+      grid-column: 1 / -1;
       margin: 0;
       font-size: 8pt;
       font-weight: 700;
@@ -141,13 +142,55 @@
       color: var(--text);
     }
 
-    .meta-line {
+    .header-left-row2 {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 3px;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .header-right-row2 {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
       font-size: 11px;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .header-left-row3 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .header-right-row3 {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .fx-lbl {
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .pill {
@@ -161,14 +204,15 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
+      white-space: nowrap;
     }
 
-    /* 4: Kutucuk boyutu yarıya düşürüldü (Masaüstünde 4 yan yana, mobilde 2x2 kompakt grid) */
+    /* 4 Özet Kutusu */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .kpi-card {
@@ -181,7 +225,6 @@
       justify-content: center;
     }
 
-    /* 5-a: Kart başlıkları 8pt, parasal değerler kalın 9pt */
     .kpi-label {
       font-size: 8pt;
       font-weight: 600;
@@ -207,7 +250,6 @@
       line-height: 1.3;
     }
 
-    /* 1-a: Kur Bilgisi satırları */
     .rate-list {
       display: flex;
       flex-direction: column;
@@ -222,7 +264,7 @@
       font-size: 9pt;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     .rate-name {
@@ -231,10 +273,11 @@
       font-size: 8pt;
     }
 
+    /* 4-a, 4-b, 4-c: Yan yana tek satır sekmeler */
     .tabs {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-wrap: nowrap;
+      gap: 4px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
     }
@@ -243,17 +286,17 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px 12px;
-      font-size: 12.5px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border-bottom: 2px solid transparent;
       margin-bottom: -1px;
+      white-space: nowrap;
     }
 
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* 5-b: Tümü-ABD-BIST-Kripto ile aynı seviyede solunda +Hisse / Alım Ekle ve sağında arama kutusu */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -344,7 +387,7 @@
       gap: 6px;
     }
 
-    /* 2: Yatayda daha sıkışık tablo */
+    /* 2 & 6: Yatayda sıkışık, tek satır sembol + şirket/ETF açıklaması */
     .table-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -357,7 +400,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
+      padding: 7px 12px;
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
       font-weight: 700;
@@ -394,13 +437,25 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-    .sym-cell { font-weight: 700; max-width: 125px; }
-    .sub-name {
-      display: block;
+    /* 6: Sembol ve açıklama yan yana tek satır */
+    .sym-inline {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      max-width: clamp(115px, 24vw, 290px);
+      overflow: hidden;
+    }
+
+    .sym-code {
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .sym-desc {
       font-size: 10.5px;
       color: var(--muted);
       font-weight: 400;
-      max-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -504,7 +559,6 @@
 
     .empty-state { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 13px; }
 
-    /* Mobilde 4 kutuyu 2x2 yarı genişlikte kompakt göster */
     @media (max-width: 768px) {
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -512,6 +566,16 @@
       }
       .kpi-card {
         padding: 7px 8px;
+      }
+      .header-right-row2 {
+        font-size: 10px;
+      }
+      .header-right-row3 {
+        gap: 4px;
+        font-size: 9.8px;
+      }
+      .fx-chip {
+        padding: 2px 4px;
       }
       .toolbar-right {
         width: 100%;
@@ -540,17 +604,27 @@
 
   <!-- Ana Pano -->
   <main id="dashboard" class="container hidden">
-    <header>
-      <div class="title-block">
-        <h1>Kişisel Portföy &amp; Haber Panosu</h1>
-        <div class="meta-line">
-          <span class="pill" id="meta-mode">Mod: —</span>
-          <span class="pill" id="kpi-tracked-count">0 varlık</span>
-        </div>
+    <!-- 3-a, 3-b, 5: Hizalanmış Üst Başlık -->
+    <header class="top-header">
+      <h1 class="header-title">Kişisel Portföy &amp; Haber Panosu</h1>
+
+      <!-- Satır 2: Sol (Mod + Varlık) | Sağ (Güncelleme Zamanı) -->
+      <div class="header-left-row2">
+        <span class="pill" id="meta-mode">Mod: —</span>
+        <span class="pill" id="kpi-tracked-count">0 varlık</span>
       </div>
-      <div class="toolbar-right">
+      <div class="header-right-row2">
+        <span id="rate-updated">Güncelleme: —</span>
+      </div>
+
+      <!-- Satır 3: Sol (Kopyala + Kilitle) | Sağ (Dolar/TL + Euro/TL) -->
+      <div class="header-left-row3">
         <button id="copy-config-btn" class="btn btn-ghost btn-sm" title="Portföy JSON kopyala">📋 Kopyala</button>
         <button id="lock-btn" class="btn btn-ghost btn-sm">🔒 Kilitle</button>
+      </div>
+      <div class="header-right-row3">
+        <span class="fx-chip"><span class="fx-lbl">Dolar/TL:</span><span id="rate-usdtry">—</span></span>
+        <span class="fx-chip"><span class="fx-lbl">Euro/TL:</span><span id="rate-eurtry">—</span></span>
       </div>
     </header>
 
@@ -574,19 +648,17 @@
       <div class="kpi-card">
         <div class="kpi-label">Kur Bilgisi</div>
         <div class="rate-list">
-          <div class="rate-row"><span class="rate-name">Güncelleme:</span><span id="rate-updated">—</span></div>
-          <div class="rate-row"><span class="rate-name">Dolar/TL:</span><span id="rate-usdtry">—</span></div>
-          <div class="rate-row"><span class="rate-name">Euro/TL:</span><span id="rate-eurtry">—</span></div>
           <div class="rate-row"><span class="rate-name">BTC/USDT:</span><span id="rate-btc">—</span></div>
           <div class="rate-row"><span class="rate-name">ETH/USDT:</span><span id="rate-eth">—</span></div>
         </div>
       </div>
     </section>
 
+    <!-- 4-a, 4-b, 4-c: Yan yana tek satır sekmeler -->
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="portfolio" role="tab">1. Portföy Tablosu</button>
-      <button class="tab-btn" data-tab="news" role="tab">2. Haberler &amp; Duyurular</button>
-      <button class="tab-btn" data-tab="telegram" role="tab">3. Telegram &amp; Bildirim Ayarları</button>
+      <button class="tab-btn active" data-tab="portfolio" role="tab">Portföy</button>
+      <button class="tab-btn" data-tab="news" role="tab">Haberler</button>
+      <button class="tab-btn" data-tab="telegram" role="tab">Ayarlar</button>
     </nav>
 
     <!-- 1. Sekme: Portföy -->
@@ -668,7 +740,7 @@
       <div id="news-grid" class="news-grid"></div>
     </section>
 
-    <!-- 3. Sekme: Telegram & Bildirim Ayarları -->
+    <!-- 3. Sekme: Ayarlar (Telegram & Bildirim Ayarları) -->
     <section id="tab-telegram" class="hidden">
       <div class="tg-grid" id="tg-markets-grid"></div>
 
@@ -832,7 +904,7 @@
       const rawSummary = state.rawData.summary || {};
       const usdtry = Number(rawSummary.usdtry || 1);
       const baseAssets = (state.rawData.assets || []).filter(
-        (a) => !["USDTRY=X", "EURTRY=X", "ANT"].includes(a.symbol)
+        (a) => !["USDTRY=X", "EURTRY=X", "EURUSD=X", "ANT"].includes(a.symbol)
       );
 
       const map = new Map();
@@ -985,6 +1057,7 @@
       const s = state.summary || {};
       $("meta-mode").textContent = state.rawData && state.rawData.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
       $("kpi-tracked-count").textContent = `${s.tracked_count || 0} varlık`;
+      $("rate-updated").textContent = `Güncelleme: ${formatDate(state.rawData && state.rawData.generated_at)}`;
 
       $("kpi-value-usd").textContent = fmtMoney(s.total_value_usd, "USD");
       $("kpi-value-try").textContent = fmtMoney(s.total_value_try, "TRY");
@@ -1000,8 +1073,6 @@
       pnlPctEl.textContent = `${fmtPct(s.total_pnl_pct)} (${fmtMoney(s.total_pnl_try, "TRY")})`;
       pnlPctEl.className = `kpi-sub ${pctClass(s.total_pnl_pct)}`;
 
-      // Kur Bilgisi Kutusu
-      $("rate-updated").textContent = formatDate(state.rawData && state.rawData.generated_at);
       const rates = s.rates || {};
       const btcAsset = state.assets.find((a) => a.symbol === "BTC-USD");
       const ethAsset = state.assets.find((a) => a.symbol === "ETH-USD");
@@ -1065,14 +1136,24 @@
         for (const a of rows) {
           const tr = document.createElement("tr");
 
+          /* 6: Tek satır sembol + şirket/ETF açıklaması */
           const tdSym = document.createElement("td");
-          tdSym.className = "sym-cell";
-          tdSym.textContent = a.symbol;
-          const sub = document.createElement("span");
-          sub.className = "sub-name";
-          sub.title = a.name;
-          sub.textContent = a.name;
-          tdSym.appendChild(sub);
+          const wrap = document.createElement("div");
+          wrap.className = "sym-inline";
+          const codeSpan = document.createElement("span");
+          codeSpan.className = "sym-code";
+          codeSpan.textContent = a.symbol;
+          wrap.appendChild(codeSpan);
+
+          const cleanBase = a.symbol.split(".")[0].split("-")[0];
+          if (a.name && a.name.toUpperCase() !== cleanBase.toUpperCase()) {
+            const descSpan = document.createElement("span");
+            descSpan.className = "sym-desc";
+            descSpan.title = a.name;
+            descSpan.textContent = a.name;
+            wrap.appendChild(descSpan);
+          }
+          tdSym.appendChild(wrap);
           tr.appendChild(tdSym);
 
           const tdPrice = document.createElement("td");
