@@ -70,7 +70,6 @@ DEFAULT_TELEGRAM_SETTINGS: dict[str, Any] = {
     "big_move_alert": {"enabled": True, "threshold_pct": 5.0},
 }
 
-# Yalnızca isim/açıklama zenginleştirmesi için referans sözlüğü (tabloya ekstra satır eklemez)
 CATALOG_META: dict[str, dict[str, str]] = {
     "BTC-USD": {"name": "Bitcoin", "category": "Kripto", "currency": "USD"},
     "ETH-USD": {"name": "Ethereum", "category": "Kripto", "currency": "USD"},
@@ -228,7 +227,7 @@ def _to_float(val: Any) -> float:
 
 
 def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
-    """Strictly parse ONLY cells B3:N40 (rows index 2..39, cols index 1..13)."""
+    """Parse ONLY 1. Tablo (B3:N40) dynamically regardless of A1 or B3 CSV origin, stopping at 2. Tablo."""
     csv_url = os.getenv("GOOGLE_SHEETS_CSV_URL", "").strip()
     if not csv_url:
         print("[INFO] GOOGLE_SHEETS_CSV_URL ortam değişkeni boş.")
@@ -238,51 +237,57 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
         resp.raise_for_status()
         resp.encoding = "utf-8"
         rows = list(csv.reader(io.StringIO(resp.text)))
-        if len(rows) < 4:
+        if len(rows) < 2:
             return {}
 
-        # Kesin sınır: Satır 3 (index 2) ile Satır 40 (index 39) arası; B67:N87 kesinlikle okunmaz
-        table1_rows = rows[2:40]
-
-        # B3:N6 aralığında sütun başlıklarını B..N (index 1..13) içinde tespit et
-        header_offset = 0
-        for idx in range(min(4, len(table1_rows))):
-            sub_cells = [c.strip().lower() for c in table1_rows[idx][1:14]]
-            joined = " ".join(sub_cells)
-            if any(k in joined for k in ("hisse kodu", "sembol", "symbol", "ticker", "adet", "maliyet")):
-                header_offset = idx
+        header_row_idx = -1
+        for r_i in range(min(10, len(rows))):
+            lowered = [c.strip().lower() for c in rows[r_i]]
+            if any(k in lowered for k in ("hisse kodu", "sembol", "symbol", "ticker")):
+                header_row_idx = r_i
                 break
 
-        header_slice = [c.strip().lower() for c in table1_rows[header_offset][1:14]]
+        if header_row_idx == -1:
+            print("[WARN] CSV içinde başlık satırı (Hisse Kodu) bulunamadı.", file=sys.stderr)
+            return {}
 
-        def find_col_in_bn(candidates: tuple[str, ...], default_bn_idx: int) -> int:
-            for c_name in candidates:
-                for i, h in enumerate(header_slice):
-                    if c_name in h:
-                        return 1 + i
-            return default_bn_idx
+        headers = [c.strip().lower() for c in rows[header_row_idx]]
 
-        # B=1 (Şirket), C=2 (Hisse Kodu), D=3 (Yatırılan Tutar), E=4 (Adet), F=5 (Maliyet)
-        col_name = find_col_in_bn(("şirket", "sirket", "name", "firma", "açıklama"), 1)
-        col_sym = find_col_in_bn(("hisse kodu", "sembol", "symbol", "ticker", "kod"), 2)
-        col_invested = find_col_in_bn(("yatırılan", "yatirilan", "tutar"), 3)
-        col_shares = find_col_in_bn(("adet", "shares", "miktar", "lot"), 4)
-        col_cost = find_col_in_bn(("maliyet", "avg_cost", "ort"), 5)
+        def find_col(exact_terms: tuple[str, ...], partial_terms: tuple[str, ...], fallback: int) -> int:
+            for idx, h in enumerate(headers):
+                if h in exact_terms:
+                    return idx
+            for idx, h in enumerate(headers):
+                if any(p in h for p in partial_terms):
+                    return idx
+            return fallback
+
+        col_sym = find_col(("hisse kodu", "sembol", "symbol", "ticker"), ("hisse kodu", "sembol", "kod"), 1)
+        col_name = find_col(("şirket adı", "şirket", "sirket"), ("şirket", "sirket", "firma", "açıklama"), max(0, col_sym - 1))
+        col_invested = find_col(("yatırılan tutar", "yatırılan"), ("yatırılan", "yatirilan"), col_sym + 1)
+        col_shares = find_col(("adet", "shares", "lot"), ("adet", "miktar"), col_sym + 2)
+        col_cost = find_col(("maliyet", "ortalama maliyet"), ("maliyet", "avg_cost"), col_sym + 3)
 
         result: dict[str, dict[str, Any]] = {}
         active_section_cat: str | None = None
 
-        for r_idx in range(header_offset + 1, len(table1_rows)):
-            row = table1_rows[r_idx]
+        end_row_idx = min(len(rows), header_row_idx + 43)
+        for r_idx in range(header_row_idx + 1, end_row_idx):
+            row = rows[r_idx]
+            row_joined = " ".join(c.strip().lower() for c in row if c.strip())
+
+            # 2. Tablo başladığı anda okumayı tamamen durdur
+            if "2. tablo" in row_joined or "2.tablo" in row_joined or "ikinci tablo" in row_joined:
+                break
+
             if len(row) <= col_sym:
                 continue
 
-            col_b = row[1].strip() if len(row) > 1 else ""
+            col_b = row[col_name].strip() if len(row) > col_name else ""
             raw_sym = row[col_sym].strip() if len(row) > col_sym else ""
             b_upper = _upper_tr(col_b)
             sym_upper = _upper_tr(raw_sym)
 
-            # Bölüm ara başlıklarını algıla (BIST / KRİPTO / ABD)
             if b_upper in ("BIST", "BIST HİSSELERİ") or sym_upper == "BIST":
                 active_section_cat = "BIST"
                 continue
@@ -293,16 +298,21 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
                 active_section_cat = "ABD"
                 continue
 
-            if not sym_upper or sym_upper in ("HİSSE KODU", "HISSE KODU", "HİSSE", "TOPLAM", "GENEL TOPLAM"):
+            if (
+                not sym_upper
+                or sym_upper in ("HİSSE KODU", "HISSE KODU", "HİSSE", "TOPLAM", "GENEL TOPLAM", "1. ÖDEME")
+                or sym_upper.startswith(("$", "₺"))
+                or "TRY" in sym_upper
+            ):
                 continue
 
-            invested_raw = row[col_invested] if (col_invested <= 13 and len(row) > col_invested) else ""
-            cost_raw = row[col_cost] if (col_cost <= 13 and len(row) > col_cost) else ""
+            invested_raw = row[col_invested] if len(row) > col_invested else ""
+            cost_raw = row[col_cost] if len(row) > col_cost else ""
             invested = _to_float(invested_raw)
-            shares = _to_float(row[col_shares]) if (col_shares <= 13 and len(row) > col_shares) else 0.0
+            shares = _to_float(row[col_shares]) if len(row) > col_shares else 0.0
             avg_cost = _to_float(cost_raw)
 
-            # Alınmamış / mor izleme satırlarını (Yatırılan Tutar = 0 ve Maliyet = 0, örn: ANT) atla
+            # Alınmamış izleme satırlarını (Yatırılan Tutar = 0 ve Maliyet = 0, örn: ANT) atla
             if (invested <= 0.0 and avg_cost <= 0.0) or sym_upper == "ANT":
                 continue
 
@@ -316,16 +326,15 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
                 hint_cat = "Kripto"
 
             norm_sym, category = normalize_symbol_and_category(raw_sym, hint_cat)
-            name = row[col_name].strip() if (col_name <= 13 and len(row) > col_name and row[col_name].strip()) else ""
 
             result[norm_sym] = {
                 "shares": shares,
                 "avg_cost": avg_cost,
-                "name": name,
+                "name": col_b,
                 "category": category,
             }
 
-        print(f"[OK] Google Sheets B3:N40 aralığından {len(result)} adet aktif varlık okundu.")
+        print(f"[OK] Google Sheets 1. Tablo'dan {len(result)} adet aktif varlık okundu.")
         return result
     except Exception as exc:
         print(f"[WARN] Google Sheets CSV okunamadı: {exc}", file=sys.stderr)
@@ -333,7 +342,7 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
 
 
 def load_portfolio_config() -> dict[str, dict[str, Any]]:
-    """Load B3:N40 from Google Sheets; fall back to PORTFOLIO_CONFIG_JSON only if Sheets is empty."""
+    """Load 1. Tablo from Google Sheets; fall back to PORTFOLIO_CONFIG_JSON only if Sheets is empty."""
     sheets_cfg = load_portfolio_from_sheets()
     if sheets_cfg:
         return sheets_cfg
@@ -389,7 +398,7 @@ def load_telegram_settings() -> dict[str, Any]:
 
 
 def build_active_catalog(config: dict[str, dict[str, Any]]) -> list[dict[str, str]]:
-    """Build active catalog STRICTLY from B3:N40 portfolio config (no extra unowned rows)."""
+    """Build active catalog STRICTLY from 1. Tablo portfolio config."""
     items: list[dict[str, str]] = []
     for sym, cfg in config.items():
         if sym in ("USDTRY=X", "EURTRY=X", "EURUSD=X", "ANT"):
@@ -461,7 +470,6 @@ def fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, float | None]]:
         except Exception:
             quotes[sym] = {"price": None, "prev_close": None}
 
-    # EUR/TRY için çapraz kur yedeği (EURUSD * USDTRY)
     eur_q = quotes.get("EURTRY=X") or {}
     if eur_q.get("price") is None:
         usd_q = quotes.get("USDTRY=X") or {}
