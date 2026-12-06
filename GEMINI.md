@@ -15,3 +15,8 @@
 - ABD: NVDA, GOOGL, AVGO, NVTS, VRT, SKHY, QXO, AMZN, AAPL, SPCX, MU, ALAB, LSCC, NBIS, TSLA, CRWV, ASTS, IONQ, UUUU, UAMY, NB, IREN, CGNX, ANT, GLW
 - BIST: SASA.IS, BINHO.IS, CANTE.IS, MARTI.IS
 - Kripto & Kur: BTC-USD, ETH-USD, USDTRY=X
+
+## Git ve GitHub Otomatik Senkronizasyon Kuralı
+1. Bu klasörde herhangi bir dosyayı okumadan veya düzenlemeden önce mutlaka `git pull origin main` komutunu çalıştırarak buluttaki güncel dosyaları (özellikle GitHub Actions tarafından güncellenen `docs/data.enc.json` dosyasını) yerel klasörle eşitle.
+2. `.env` ve `.venv` dosya/klasörlerine kesinlikle dokunma; kod dosyalarının içine hiçbir şifre, API anahtarı veya token yazma.
+3. İstenen düzenlemeleri tamamladıktan sonra değişen dosyaları `git add`, anlamlı bir Türkçe mesajla `git commit` ve `git push origin main` adımlarıyla doğrudan GitHub deposuna gönder.
