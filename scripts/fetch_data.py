@@ -271,7 +271,7 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
         result: dict[str, dict[str, Any]] = {}
         active_section_cat: str | None = None
 
-        end_row_idx = min(len(rows), header_row_idx + 43)
+        end_row_idx = min(len(rows), header_row_idx + 38)
         for r_idx in range(header_row_idx + 1, end_row_idx):
             row = rows[r_idx]
             row_joined = " ".join(c.strip().lower() for c in row if c.strip())
