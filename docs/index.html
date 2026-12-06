@@ -1023,4 +1023,852 @@
       const decrypted = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
         aesKey,
+        b64ToBytes(envelope.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    function fmtMoney(val, currency = "USD") {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const prefix = currency === "TRY" ? "₺" : "$";
+      return `${prefix}${Number(val).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: Math.abs(val) < 10 ? 4 : 2,
+      })}`;
+    }
+
+    function fmtPct(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}%${Number(val).toFixed(2)}`;
+    }
+
+    function pctClass(val) {
+      if (val === null || val === undefined || val === 0) return "neu";
+      return val > 0 ? "pos" : "neg";
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "#";
+      } catch { return "#"; }
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderRateItem(elId, info, currency) {
+      const el = $(elId);
+      el.replaceChildren();
+      if (!info || info.price == null) {
+        el.textContent = "—";
+        return;
+      }
+      const priceSpan = document.createElement("span");
+      priceSpan.textContent = `${fmtMoney(info.price, currency)} `;
+      const chgSpan = document.createElement("span");
+      chgSpan.className = pctClass(info.change_pct);
+      chgSpan.textContent = `(${fmtPct(info.change_pct)})`;
+      el.append(priceSpan, chgSpan);
+    }
+
+    function renderSummary() {
+      const s = state.summary || {};
+      $("meta-mode").textContent = state.rawData && state.rawData.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
+      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} varlık`;
+      $("rate-updated").textContent = `Güncelleme: ${formatDate(state.rawData && state.rawData.generated_at)}`;
+
+      $("kpi-value-usd").textContent = fmtMoney(s.total_value_usd, "USD");
+      $("kpi-value-try").textContent = fmtMoney(s.total_value_try, "TRY");
+
+      $("kpi-cost-usd").textContent = fmtMoney(s.total_cost_usd, "USD");
+      $("kpi-cost-try").textContent = fmtMoney(s.total_cost_try, "TRY");
+
+      const pnlEl = $("kpi-pnl-usd");
+      pnlEl.textContent = fmtMoney(s.total_pnl_usd, "USD");
+      pnlEl.className = `kpi-value ${pctClass(s.total_pnl_usd)}`;
+
+      const pnlPctEl = $("kpi-pnl-pct");
+      pnlPctEl.textContent = `${fmtPct(s.total_pnl_pct)} (${fmtMoney(s.total_pnl_try, "TRY")})`;
+      pnlPctEl.className = `kpi-sub ${pctClass(s.total_pnl_pct)}`;
+
+      const rates = s.rates || {};
+      const btcAsset = state.assets.find((a) => a.symbol === "BTC-USD");
+      const ethAsset = state.assets.find((a) => a.symbol === "ETH-USD");
+
+      renderRateItem("rate-usdtry", rates.usdtry || { price: s.usdtry, change_pct: null }, "TRY");
+      renderRateItem("rate-eurtry", rates.eurtry, "TRY");
+      renderRateItem("rate-btc", rates.btcusdt || (btcAsset ? { price: btcAsset.price, change_pct: btcAsset.change_pct } : null), "USD");
+      renderRateItem("rate-eth", rates.ethusdt || (ethAsset ? { price: ethAsset.price, change_pct: ethAsset.change_pct } : null), "USD");
+    }
+
+    function buildSectionTable(rows, showTlColumn, bannerTitle = null) {
+      const card = document.createElement("div");
+      card.className = "table-card";
+      const usdtry = Number(state.summary.usdtry || 1);
+
+      if (bannerTitle) {
+        const banner = document.createElement("div");
+        banner.className = "group-banner";
+        const left = document.createElement("span");
+        left.textContent = bannerTitle;
+        const right = document.createElement("span");
+        right.className = "group-meta";
+        const secValUsd = rows.reduce((acc, r) => {
+          if (!(r.shares > 0) || r.price == null) return acc;
+          return acc + (r.currency === "TRY" ? r.market_value / usdtry : r.market_value);
+        }, 0);
+        right.textContent = `${rows.length} varlık • ${fmtMoney(secValUsd, "USD")} (${fmtMoney(secValUsd * usdtry, "TRY")})`;
+        banner.append(left, right);
+        card.appendChild(banner);
+      }
+
+      const scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      const table = document.createElement("table");
+      table.className = "portfolio-table";
+
+      const colgroup = document.createElement("colgroup");
+      const colClasses = ["col-sym", "col-price", "col-chg", "col-shares", "col-cost", "col-val", "col-pnl", "col-tl", "col-act"];
+      for (const cls of colClasses) {
+        const col = document.createElement("col");
+        col.className = cls;
+        if (cls === "col-tl" && !showTlColumn) col.classList.add("hide-mobile");
+        colgroup.appendChild(col);
+      }
+      table.appendChild(colgroup);
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const headers = [
+        { label: "Sembol", hideMobile: false },
+        { label: "Fiyat", hideMobile: false },
+        { label: "Günlük", hideMobile: false },
+        { label: "Adet", hideMobile: false },
+        { label: "Maliyet", hideMobile: false },
+        { label: "Değer", hideMobile: false },
+        { label: "Kâr / Zarar", hideMobile: false },
+        { label: "TL Değer / K-Z", hideMobile: !showTlColumn },
+        { label: "İşlem", hideMobile: false },
+      ];
+
+      for (const h of headers) {
+        const th = document.createElement("th");
+        th.textContent = h.label;
+        if (h.hideMobile) th.className = "hide-mobile";
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = headers.length;
+        td.className = "empty-state";
+        td.textContent = "Bu bölümde gösterilecek varlık bulunamadı.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        for (const a of rows) {
+          const tr = document.createElement("tr");
+
+          const tdSym = document.createElement("td");
+          const wrap = document.createElement("div");
+          wrap.className = "sym-inline";
+          const codeSpan = document.createElement("span");
+          codeSpan.className = "sym-code";
+          codeSpan.textContent = a.symbol;
+          wrap.appendChild(codeSpan);
+
+          const cleanBase = a.symbol.split(".")[0].split("-")[0];
+          if (a.name && a.name.toUpperCase() !== cleanBase.toUpperCase()) {
+            const descSpan = document.createElement("span");
+            descSpan.className = "sym-desc";
+            descSpan.title = a.name;
+            descSpan.textContent = a.name;
+            wrap.appendChild(descSpan);
+          }
+          tdSym.appendChild(wrap);
+          tr.appendChild(tdSym);
+
+          const tdPrice = document.createElement("td");
+          tdPrice.textContent = fmtMoney(a.price, a.currency);
+          tr.appendChild(tdPrice);
+
+          const tdChg = document.createElement("td");
+          tdChg.className = pctClass(a.change_pct);
+          tdChg.textContent = fmtPct(a.change_pct);
+          tr.appendChild(tdChg);
+
+          const tdShares = document.createElement("td");
+          tdShares.textContent = a.shares > 0 ? Number(a.shares).toLocaleString("tr-TR", { maximumFractionDigits: 6 }) : "—";
+          tr.appendChild(tdShares);
+
+          const tdCost = document.createElement("td");
+          tdCost.textContent = a.avg_cost > 0 ? fmtMoney(a.avg_cost, a.currency) : "—";
+          tr.appendChild(tdCost);
+
+          const tdVal = document.createElement("td");
+          tdVal.textContent = a.shares > 0 ? fmtMoney(a.market_value, a.currency) : "—";
+          tr.appendChild(tdVal);
+
+          const tdPnl = document.createElement("td");
+          if (a.shares > 0 && a.avg_cost > 0) {
+            tdPnl.className = pctClass(a.pnl);
+            tdPnl.textContent = `${fmtMoney(a.pnl, a.currency)} (${fmtPct(a.pnl_pct)})`;
+          } else {
+            tdPnl.className = "neu";
+            tdPnl.textContent = "—";
+          }
+          tr.appendChild(tdPnl);
+
+          const tdTl = document.createElement("td");
+          if (!showTlColumn) tdTl.classList.add("hide-mobile");
+          if (showTlColumn && a.shares > 0 && a.avg_cost > 0 && a.currency === "USD") {
+            const valTry = a.market_value * usdtry;
+            const pnlTry = a.pnl * usdtry;
+            const valSpan = document.createElement("span");
+            valSpan.textContent = `${fmtMoney(valTry, "TRY")} / `;
+            const pnlSpan = document.createElement("span");
+            pnlSpan.className = pctClass(pnlTry);
+            const sign = pnlTry > 0 ? "+" : "";
+            pnlSpan.textContent = `${sign}${fmtMoney(pnlTry, "TRY")}`;
+            tdTl.append(valSpan, pnlSpan);
+          } else {
+            tdTl.classList.add("neu");
+            tdTl.textContent = "—";
+          }
+          tr.appendChild(tdTl);
+
+          const tdAct = document.createElement("td");
+          const actWrap = document.createElement("div");
+          actWrap.className = "row-actions";
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn btn-ghost btn-sm";
+          addBtn.textContent = "+Al";
+          addBtn.addEventListener("click", () => openTradeForSymbol(a));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Sil";
+          delBtn.addEventListener("click", () => deleteAsset(a.symbol));
+
+          actWrap.append(addBtn, delBtn);
+          tdAct.appendChild(actWrap);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        }
+      }
+
+      table.appendChild(tbody);
+      scroll.appendChild(table);
+      card.appendChild(scroll);
+      return card;
+    }
+
+    function renderPortfolioTables() {
+      const container = $("portfolio-tables-container");
+      container.replaceChildren();
+      const q = state.assetQuery.trim().toLowerCase();
+
+      const matchesSearch = (a) => !q || `${a.symbol} ${a.name} ${a.category}`.toLowerCase().includes(q);
+
+      if (state.assetFilter === "ALL") {
+        const groups = [
+          { cat: "ABD", title: "🇺🇸 ABD Borsası", showTl: true },
+          { cat: "BIST", title: "🇹🇷 BIST (Borsa İstanbul)", showTl: false },
+          { cat: "Kripto", title: "🪙 Kripto Varlıklar", showTl: true },
+        ];
+        for (const g of groups) {
+          const rows = state.assets.filter((a) => a.category === g.cat && matchesSearch(a));
+          container.appendChild(buildSectionTable(rows, g.showTl, g.title));
+        }
+        return;
+      }
+
+      const filtered = state.assets.filter((a) => a.category === state.assetFilter && matchesSearch(a));
+      const showTl = state.assetFilter === "ABD" || state.assetFilter === "Kripto";
+      container.appendChild(buildSectionTable(filtered, showTl, null));
+    }
+
+    function renderNews() {
+      const grid = $("news-grid");
+      grid.replaceChildren();
+      const news = (state.rawData && state.rawData.news) || [];
+      const q = state.newsQuery.trim().toLowerCase();
+
+      const filtered = news.filter((n) => {
+        if (state.newsCategory !== "ALL" && n.category !== state.newsCategory) return false;
+        if (q && !`${n.symbol} ${n.title} ${n.source}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Filtreye uygun güncel haber bulunamadı.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = "news-card";
+
+        const top = document.createElement("div");
+        top.className = "news-top";
+        const symBadge = document.createElement("span");
+        symBadge.className = "pill";
+        symBadge.textContent = item.symbol;
+        const catSpan = document.createElement("span");
+        catSpan.className = "neu";
+        catSpan.textContent = item.category;
+        top.append(symBadge, catSpan);
+
+        const link = document.createElement("a");
+        link.className = "news-title";
+        link.href = safeHttpUrl(item.link);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.title;
+
+        const footer = document.createElement("div");
+        footer.className = "news-footer";
+        const src = document.createElement("span");
+        src.textContent = item.source || "RSS";
+        const dt = document.createElement("span");
+        dt.textContent = formatDate(item.published_at);
+        footer.append(src, dt);
+
+        card.append(top, link, footer);
+        grid.appendChild(card);
+      }
+    }
+
+    function renderTelegramSettingsUI() {
+      const cfg = loadTgSettings();
+      const grid = $("tg-markets-grid");
+      grid.replaceChildren();
+
+      const markets = [
+        { key: "ABD", label: "🇺🇸 ABD Borsası Haberleri" },
+        { key: "BIST", label: "🇹🇷 BIST Haberleri" },
+        { key: "Kripto", label: "🪙 Kripto Haberleri" },
+      ];
+
+      for (const m of markets) {
+        const mCfg = cfg.markets[m.key] || DEFAULT_TG_SETTINGS.markets[m.key];
+        const card = document.createElement("div");
+        card.className = "tg-card";
+        card.innerHTML = `
+          <div class="tg-card-head">
+            <h3>${m.label}</h3>
+            <label class="check-row"><input type="checkbox" data-m="${m.key}" data-field="enabled" ${mCfg.enabled ? "checked" : ""} /> Aktif</label>
+          </div>
+          <div class="field-box">
+            <label>Mesaj Atma Sıklığı</label>
+            <select data-m="${m.key}" data-field="interval_minutes">
+              <option value="30" ${mCfg.interval_minutes == 30 ? "selected" : ""}>Her 30 dakikada bir</option>
+              <option value="60" ${mCfg.interval_minutes == 60 ? "selected" : ""}>Her 1 saatte bir</option>
+              <option value="120" ${mCfg.interval_minutes == 120 ? "selected" : ""}>Her 2 saatte bir</option>
+              <option value="180" ${mCfg.interval_minutes == 180 ? "selected" : ""}>Her 3 saatte bir</option>
+              <option value="360" ${mCfg.interval_minutes == 360 ? "selected" : ""}>Her 6 saatte bir</option>
+              <option value="720" ${mCfg.interval_minutes == 720 ? "selected" : ""}>Her 12 saatte bir</option>
+              <option value="1440" ${mCfg.interval_minutes == 1440 ? "selected" : ""}>Günde 1 kez</option>
+            </select>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" data-m="${m.key}" data-field="skip_if_no_news" ${mCfg.skip_if_no_news ? "checked" : ""} />
+            Bu süre arasında yeni haber yoksa mesaj atma
+          </label>
+          <label class="check-row">
+            <input type="checkbox" data-m="${m.key}" data-field="instant_on_new" ${mCfg.instant_on_new ? "checked" : ""} />
+            Yeni haber gelince süreyi beklemeden anında at
+          </label>
+        `;
+        grid.appendChild(card);
+      }
+
+      $("tg-snap-enabled").checked = Boolean(cfg.snapshot.enabled);
+      $("tg-snap-mode").value = cfg.snapshot.mode || "times";
+      $("tg-snap-times").value = (cfg.snapshot.times_tr || ["18:15", "23:15"]).join(", ");
+      $("tg-snap-interval").value = String(cfg.snapshot.interval_hours || 6);
+      $("tg-snap-times-box").classList.toggle("hidden", cfg.snapshot.mode !== "times");
+      $("tg-snap-interval-box").classList.toggle("hidden", cfg.snapshot.mode === "times");
+
+      $("tg-quiet-enabled").checked = Boolean(cfg.quiet_hours.enabled);
+      $("tg-quiet-start").value = cfg.quiet_hours.start || "00:30";
+      $("tg-quiet-end").value = cfg.quiet_hours.end || "08:30";
+
+      $("tg-bigmove-enabled").checked = Boolean(cfg.big_move_alert.enabled);
+      $("tg-bigmove-pct").value = String(cfg.big_move_alert.threshold_pct || 5);
+    }
+
+    function collectTgSettingsFromUI() {
+      const cfg = loadTgSettings();
+      document.querySelectorAll("#tg-markets-grid [data-m]").forEach((el) => {
+        const m = el.dataset.m;
+        const field = el.dataset.field;
+        if (!cfg.markets[m]) cfg.markets[m] = {};
+        if (el.type === "checkbox") cfg.markets[m][field] = el.checked;
+        else cfg.markets[m][field] = Number(el.value);
+      });
+
+      cfg.snapshot = {
+        enabled: $("tg-snap-enabled").checked,
+        mode: $("tg-snap-mode").value,
+        interval_hours: Number($("tg-snap-interval").value || 6),
+        times_tr: $("tg-snap-times").value.split(",").map((s) => s.trim()).filter(Boolean),
+      };
+      cfg.quiet_hours = {
+        enabled: $("tg-quiet-enabled").checked,
+        start: $("tg-quiet-start").value || "00:30",
+        end: $("tg-quiet-end").value || "08:30",
+      };
+      cfg.big_move_alert = {
+        enabled: $("tg-bigmove-enabled").checked,
+        threshold_pct: Number($("tg-bigmove-pct").value || 5),
+      };
+      localStorage.setItem(TG_SETTINGS_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+
+    $("tg-snap-mode").addEventListener("change", (e) => {
+      $("tg-snap-times-box").classList.toggle("hidden", e.target.value !== "times");
+      $("tg-snap-interval-box").classList.toggle("hidden", e.target.value === "times");
+    });
+
+    $("tg-save-copy-btn").addEventListener("click", async () => {
+      const cfg = collectTgSettingsFromUI();
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
+        alert("Telegram ayarlarınız kaydedildi ve JSON formatında panoya kopyalandı!");
+      } catch {
+        alert("Ayarlar tarayıcıya kaydedildi.");
+      }
+    });
+
+    function refreshAll() {
+      recomputePortfolio();
+      renderSummary();
+      renderPortfolioTables();
+      renderNews();
+      renderTelegramSettingsUI();
+    }
+
+    function updateTradePreview() {
+      const info = detectMarketInfo($("trade-symbol").value, $("trade-market").value);
+      const currSym = info.currency === "TRY" ? "₺" : "$";
+      $("detected-market-badge").textContent = info.symbol
+        ? `Algılanan: ${info.category} (${currSym}) → ${info.symbol}`
+        : "Piyasa: Otomatik Algılanacak";
+
+      const mode = $("trade-cost-mode").value;
+      $("trade-price-label").textContent =
+        mode === "total" ? `Toplam Alış Tutarı (${currSym})` : `Birim Alış Maliyeti (${currSym})`;
+
+      const addShares = Number($("trade-shares").value || 0);
+      const inputVal = Number($("trade-price").value || 0);
+      const existing = state.assets.find((a) => a.symbol === info.symbol);
+
+      if (!info.symbol || addShares <= 0 || inputVal <= 0) {
+        $("trade-preview-text").textContent = existing && existing.shares > 0
+          ? `Mevcut Pozisyon (${existing.symbol}): ${existing.shares} adet • Ort. Maliyet: ${fmtMoney(existing.avg_cost, existing.currency)}`
+          : "Sembol, adet ve maliyet girdiğinizde yeni ağırlıklı ortalama maliyet burada hesaplanır.";
+        return;
+      }
+
+      const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
+      const prevShares = existing ? Number(existing.shares || 0) : 0;
+      const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
+      const newTotalShares = prevShares + addShares;
+      const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
+
+      $("trade-preview-text").textContent = prevShares > 0
+        ? `Mevcut (${prevShares} adet @ ${fmtMoney(existing.avg_cost, info.currency)}) + Yeni (${addShares} adet) = Toplam ${newTotalShares} adet • Yeni Ort. Maliyet: ${fmtMoney(newAvgCost, info.currency)}`
+        : `Yeni Pozisyon (${info.symbol}): ${newTotalShares} adet • Ort. Maliyet: ${fmtMoney(newAvgCost, info.currency)}`;
+    }
+
+    function openTradeForSymbol(asset) {
+      $("trade-panel").classList.remove("hidden");
+      $("trade-symbol").value = asset.symbol;
+      $("trade-market").value = asset.category;
+      $("trade-shares").value = "";
+      $("trade-price").value = "";
+      updateTradePreview();
+      $("trade-shares").focus();
+    }
+
+    function deleteAsset(symbol) {
+      if (!confirm(`${symbol} varlığını portföy tablosundan silmek istiyor musunuz?`)) return;
+      const overrides = loadOverrides();
+      overrides[symbol] = { deleted: true };
+      saveOverrides(overrides);
+      refreshAll();
+    }
+
+    $("trade-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const info = detectMarketInfo($("trade-symbol").value, $("trade-market").value);
+      const addShares = Number($("trade-shares").value || 0);
+      const inputVal = Number($("trade-price").value || 0);
+      const mode = $("trade-cost-mode").value;
+      if (!info.symbol || addShares <= 0 || inputVal <= 0) return;
+
+      const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
+      const existing = state.assets.find((a) => a.symbol === info.symbol);
+      const prevShares = existing ? Number(existing.shares || 0) : 0;
+      const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
+      const newTotalShares = prevShares + addShares;
+      const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
+
+      const overrides = loadOverrides();
+      overrides[info.symbol] = {
+        deleted: false,
+        name: existing ? existing.name : info.base,
+        category: info.category,
+        shares: Number(newTotalShares.toFixed(6)),
+        avg_cost: Number(newAvgCost.toFixed(4)),
+        price: existing && existing.price != null ? existing.price : Number((addedTotalCost / addShares).toFixed(4)),
+      };
+      saveOverrides(overrides);
+
+      $("trade-form").reset();
+      $("trade-market").value = "AUTO";
+      $("trade-panel").classList.add("hidden");
+      refreshAll();
+    });
+
+    ["trade-symbol", "trade-market", "trade-shares", "trade-cost-mode", "trade-price"].forEach((id) => {
+      $(id).addEventListener("input", updateTradePreview);
+      $(id).addEventListener("change", updateTradePreview);
+    });
+
+    $("toggle-trade-btn").addEventListener("click", () => {
+      $("trade-panel").classList.toggle("hidden");
+      updateTradePreview();
+    });
+
+    $("close-trade-btn").addEventListener("click", () => $("trade-panel").classList.add("hidden"));
+
+    $("reset-overrides-btn").addEventListener("click", () => {
+      if (!confirm("Tarayıcıda yaptığınız değişiklikler sıfırlanıp Google Sheets verisine dönülsün mü?")) return;
+      localStorage.removeItem(OVERRIDES_KEY);
+      refreshAll();
+      updateTradePreview();
+    });
+
+    $("copy-config-btn").addEventListener("click", async () => {
+      const exportObj = {};
+      for (const a of state.assets) {
+        exportObj[a.symbol] = { shares: a.shares, avg_cost: a.avg_cost, category: a.category };
+      }
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(exportObj));
+        alert("Güncel portföy JSON verisi panoya kopyalandı.");
+      } catch { alert("Kopyalama başarısız oldu."); }
+    });
+
+    function showError(msg) {
+      const err = $("lock-error");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    function lockDashboard() {
+      if (state.lockTimer) {
+        clearTimeout(state.lockTimer);
+        state.lockTimer = null;
+      }
+      state.rawData = null;
+      state.assets = [];
+      $("dashboard").classList.add("hidden");
+      $("lock-screen").classList.remove("hidden");
+    }
+
+    function resetAutoLockTimer() {
+      if (!state.rawData) return;
+      if (state.lockTimer) clearTimeout(state.lockTimer);
+      state.lockTimer = setTimeout(lockDashboard, AUTO_LOCK_MS);
+    }
+
+    ["click", "keydown", "touchstart", "scroll"].forEach((evt) => {
+      document.addEventListener(evt, resetAutoLockTimer, { passive: true });
+    });
+
+    $("unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("lock-error").classList.add("hidden");
+      const password = $("password-input").value;
+      const btn = $("unlock-btn");
+      btn.disabled = true;
+      btn.textContent = "Çözülüyor...";
+
+      try {
+        const resp = await fetch("./data.enc.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error("Şifreli veri dosyası (data.enc.json) bulunamadı.");
+        const envelope = await resp.json();
+        state.rawData = await decryptEnvelope(envelope, password);
+
+        $("lock-screen").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        $("password-input").value = "";
+        refreshAll();
+        resetAutoLockTimer();
+      } catch (err) {
+        console.error(err);
+        showError("Şifre hatalı veya veri dosyası çözülemedi.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kilidi Aç";
+      }
+    });
+
+    $("lock-btn").addEventListener("click", lockDashboard);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("tab-portfolio").classList.toggle("hidden", tab !== "portfolio");
+        $("tab-news").classList.toggle("hidden", tab !== "news");
+        $("tab-telegram").classList.toggle("hidden", tab !== "telegram");
+      });
+    });
+
+    $("portfolio-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#portfolio-filters .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.assetFilter = chip.dataset.filter;
+      renderPortfolioTables();
+    });
+
+    $("asset-search").addEventListener("input", (e) => {
+      state.assetQuery = e.target.value;
+      renderPortfolioTables();
+    });
+
+    $("news-cat-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#news-cat-filters .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.newsCategory = chip.dataset.newsCat;
+      renderNews();
+    });
+
+    $("news-search").addEventListener("input", (e) => {
+      state.newsQuery = e.target.value;
+      renderNews();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW kayıt hatası:", err));
+      });
+    }
+  </script>
+</body>
+</html>
+    const OVERRIDES_KEY = "portfoy_user_overrides_v1";
+    const TG_SETTINGS_KEY = "portfoy_tg_settings_v1";
+    const AUTO_LOCK_MS = 3 * 60 * 1000;
+
+    const DEFAULT_TG_SETTINGS = {
+      enabled: true,
+      quiet_hours: { enabled: true, start: "00:30", end: "08:30" },
+      markets: {
+        ABD: { enabled: true, interval_minutes: 180, skip_if_no_news: true, instant_on_new: false },
+        BIST: { enabled: true, interval_minutes: 120, skip_if_no_news: true, instant_on_new: true },
+        Kripto: { enabled: true, interval_minutes: 360, skip_if_no_news: true, instant_on_new: false },
+      },
+      snapshot: { enabled: true, mode: "times", interval_hours: 6, times_tr: ["18:15", "23:15"] },
+      big_move_alert: { enabled: true, threshold_pct: 5.0 },
+    };
+
+    const KNOWN_BIST = new Set([
+      "SASA", "BINHO", "CANTE", "MARTI", "THYAO", "PGSUS", "ASELS", "KCHOL",
+      "AKBNK", "GARAN", "YKBNK", "ISCTR", "SAHOL", "TUPRS", "EREGL", "BIMAS",
+      "MGROS", "TCELL", "TTKOM", "SISE", "FROTO", "TOASO", "ENKAI", "EKGYO",
+      "KOZAL", "PETKM", "ASTOR", "KONTR", "GESAN", "EUPWR", "SMRTG", "MIATK",
+      "REEDR", "HEKTS", "GUBRF", "OYAKC", "CIMSA", "AKSEN", "ODAS", "ZOREN",
+      "ANSGR", "RAYSG", "BRKO"
+    ]);
+
+    const KNOWN_CRYPTO = new Set([
+      "BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "DOGE", "DOT", "LINK",
+      "MATIC", "POL", "ARB", "OP", "SUI", "APT", "NEAR", "ATOM", "LTC",
+      "BCH", "UNI", "AAVE", "RENDER", "FET", "INJ", "TIA", "SEI", "PEPE",
+      "SHIB", "BNB", "TON", "TRX", "XLM", "GRT", "CHZ"
+    ]);
+
+    const state = {
+      rawData: null,
+      assets: [],
+      summary: {},
+      assetFilter: "ALL",
+      assetQuery: "",
+      newsCategory: "ALL",
+      newsQuery: "",
+      lockTimer: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadOverrides() {
+      try { return JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveOverrides(obj) {
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(obj));
+    }
+
+    function loadTgSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(TG_SETTINGS_KEY) || "null");
+        return saved ? { ...DEFAULT_TG_SETTINGS, ...saved } : JSON.parse(JSON.stringify(DEFAULT_TG_SETTINGS));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_TG_SETTINGS));
+      }
+    }
+
+    function detectMarketInfo(rawInput, manualChoice = "AUTO") {
+      const clean = String(rawInput || "").trim().replace(/ı/g, "I").replace(/İ/g, "I").toUpperCase();
+      const base = clean.split("/")[0].split(".")[0].split("-")[0];
+      let category = "ABD";
+
+      if (manualChoice && manualChoice !== "AUTO") {
+        category = manualChoice;
+      } else if (clean.endsWith(".IS") || KNOWN_BIST.has(base)) {
+        category = "BIST";
+      } else if (clean.includes("/$") || clean.endsWith("-USD") || clean.endsWith("-USDT") || KNOWN_CRYPTO.has(base)) {
+        category = "Kripto";
+      }
+
+      let symbol = clean;
+      if (base) {
+        if (category === "BIST") symbol = `${base}.IS`;
+        else if (category === "Kripto") symbol = `${base}-USD`;
+        else symbol = base;
+      }
+      return { symbol, base, category, currency: category === "BIST" ? "TRY" : "USD" };
+    }
+
+    function recomputePortfolio() {
+      if (!state.rawData) return;
+      const overrides = loadOverrides();
+      const rawSummary = state.rawData.summary || {};
+      const usdtry = Number(rawSummary.usdtry || 1);
+      const baseAssets = (state.rawData.assets || []).filter(
+        (a) => !["USDTRY=X", "EURTRY=X", "EURUSD=X", "ANT"].includes(a.symbol)
+      );
+
+      const map = new Map();
+      for (const a of baseAssets) map.set(a.symbol.toUpperCase(), { ...a });
+
+      for (const [sym, ov] of Object.entries(overrides)) {
+        if (ov && ov.deleted) { map.delete(sym); continue; }
+        if (map.has(sym)) {
+          const item = map.get(sym);
+          if (ov.shares !== undefined) item.shares = Number(ov.shares);
+          if (ov.avg_cost !== undefined) item.avg_cost = Number(ov.avg_cost);
+          if (ov.price !== undefined && item.price == null) item.price = Number(ov.price);
+        } else if (ov && !ov.deleted) {
+          map.set(sym, {
+            symbol: sym,
+            name: ov.name || sym.split(".")[0].split("-")[0],
+            category: ov.category || "ABD",
+            currency: ov.category === "BIST" ? "TRY" : "USD",
+            price: ov.price != null ? Number(ov.price) : Number(ov.avg_cost || 0),
+            change_pct: 0,
+            shares: Number(ov.shares || 0),
+            avg_cost: Number(ov.avg_cost || 0),
+          });
+        }
+      }
+
+      let totalValueUsd = 0;
+      let totalCostUsd = 0;
+      const computed = [];
+
+      for (const item of map.values()) {
+        const price = item.price != null ? Number(item.price) : null;
+        const shares = Number(item.shares || 0);
+        const avgCost = Number(item.avg_cost || 0);
+
+        const marketValue = price != null && shares > 0 ? price * shares : 0;
+        const costBasis = avgCost > 0 && shares > 0 ? avgCost * shares : 0;
+        const pnl = costBasis > 0 ? marketValue - costBasis : 0;
+        const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : null;
+
+        if (shares > 0 && price != null) {
+          const factor = item.currency === "TRY" ? 1 / usdtry : 1;
+          totalValueUsd += marketValue * factor;
+          totalCostUsd += costBasis * factor;
+        }
+
+        computed.push({
+          ...item,
+          market_value: marketValue,
+          cost_basis: costBasis,
+          pnl,
+          pnl_pct: pnlPct,
+        });
+      }
+
+      const totalPnlUsd = totalValueUsd - totalCostUsd;
+      const totalPnlPct = totalCostUsd > 0 ? (totalPnlUsd / totalCostUsd) * 100 : 0;
+
+      state.assets = computed;
+      state.summary = {
+        ...rawSummary,
+        usdtry,
+        total_value_usd: totalValueUsd,
+        total_value_try: totalValueUsd * usdtry,
+        total_cost_usd: totalCostUsd,
+        total_cost_try: totalCostUsd * usdtry,
+        total_pnl_usd: totalPnlUsd,
+        total_pnl_try: totalPnlUsd * usdtry,
+        total_pnl_pct: totalPnlPct,
+        tracked_count: computed.length,
+      };
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decryptEnvelope(envelope, password) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(envelope.salt), iterations: envelope.iterations || 200000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
+        aesKey,
         b64ToBytes(envelope.
