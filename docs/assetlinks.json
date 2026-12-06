@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.bariserim.finans",
-        "sha256_cert_fingerprints": ["74:1A:A3:31:B1:56:05:F8:93:39:84:F8:C1:B1:B9:4F:23:75:7F:AB:9C:53:91:0C:F7:CF:E3:4E:71:A2:CD:16"]
-      }
-    }]
