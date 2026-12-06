@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Portföy" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Finans &amp; Piyasa İzleme Panosu</title>
   <style>
     :root {
@@ -122,7 +130,6 @@
       padding: 12px 12px 36px;
     }
 
-    /* 3-a, 3-b, 5: Üst başlık satır hizalaması (Hem masaüstü hem mobil) */
     .top-header {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -207,7 +214,6 @@
       white-space: nowrap;
     }
 
-    /* 4 Özet Kutusu */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -273,7 +279,6 @@
       font-size: 8pt;
     }
 
-    /* 4-a, 4-b, 4-c: Yan yana tek satır sekmeler */
     .tabs {
       display: flex;
       flex-wrap: nowrap;
@@ -387,7 +392,6 @@
       gap: 6px;
     }
 
-    /* 2 & 6: Yatayda sıkışık, tek satır sembol + şirket/ETF açıklaması */
     .table-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -437,7 +441,6 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-    /* 6: Sembol ve açıklama yan yana tek satır */
     .sym-inline {
       display: inline-flex;
       align-items: baseline;
@@ -604,11 +607,9 @@
 
   <!-- Ana Pano -->
   <main id="dashboard" class="container hidden">
-    <!-- 3-a, 3-b, 5: Hizalanmış Üst Başlık -->
     <header class="top-header">
       <h1 class="header-title">Kişisel Portföy &amp; Haber Panosu</h1>
 
-      <!-- Satır 2: Sol (Mod + Varlık) | Sağ (Güncelleme Zamanı) -->
       <div class="header-left-row2">
         <span class="pill" id="meta-mode">Mod: —</span>
         <span class="pill" id="kpi-tracked-count">0 varlık</span>
@@ -617,7 +618,6 @@
         <span id="rate-updated">Güncelleme: —</span>
       </div>
 
-      <!-- Satır 3: Sol (Kopyala + Kilitle) | Sağ (Dolar/TL + Euro/TL) -->
       <div class="header-left-row3">
         <button id="copy-config-btn" class="btn btn-ghost btn-sm" title="Portföy JSON kopyala">📋 Kopyala</button>
         <button id="lock-btn" class="btn btn-ghost btn-sm">🔒 Kilitle</button>
@@ -628,7 +628,6 @@
       </div>
     </header>
 
-    <!-- 4 Kompakt Özet Kutusu -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Toplam Değer</div>
@@ -654,7 +653,6 @@
       </div>
     </section>
 
-    <!-- 4-a, 4-b, 4-c: Yan yana tek satır sekmeler -->
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="portfolio" role="tab">Portföy</button>
       <button class="tab-btn" data-tab="news" role="tab">Haberler</button>
@@ -740,7 +738,7 @@
       <div id="news-grid" class="news-grid"></div>
     </section>
 
-    <!-- 3. Sekme: Ayarlar (Telegram & Bildirim Ayarları) -->
+    <!-- 3. Sekme: Ayarlar -->
     <section id="tab-telegram" class="hidden">
       <div class="tg-grid" id="tg-markets-grid"></div>
 
@@ -817,6 +815,7 @@
   <script>
     const OVERRIDES_KEY = "portfoy_user_overrides_v1";
     const TG_SETTINGS_KEY = "portfoy_tg_settings_v1";
+    const AUTO_LOCK_MS = 3 * 60 * 1000;
 
     const DEFAULT_TG_SETTINGS = {
       enabled: true,
@@ -854,6 +853,7 @@
       assetQuery: "",
       newsCategory: "ALL",
       newsQuery: "",
+      lockTimer: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1136,7 +1136,6 @@
         for (const a of rows) {
           const tr = document.createElement("tr");
 
-          /* 6: Tek satır sembol + şirket/ETF açıklaması */
           const tdSym = document.createElement("td");
           const wrap = document.createElement("div");
           wrap.className = "sym-inline";
@@ -1412,7 +1411,7 @@
       const cfg = collectTgSettingsFromUI();
       try {
         await navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
-        alert("Telegram ayarlarınız kaydedildi ve JSON formatında panoya kopyalandı! Şimdi 'GitHub Dosyasını Aç' butonuna basıp config/telegram_settings.json içine yapıştırabilirsiniz.");
+        alert("Telegram ayarlarınız kaydedildi ve JSON formatında panoya kopyalandı!");
       } catch {
         alert("Ayarlar tarayıcıya kaydedildi.");
       }
@@ -1545,6 +1544,27 @@
       err.classList.remove("hidden");
     }
 
+    function lockDashboard() {
+      if (state.lockTimer) {
+        clearTimeout(state.lockTimer);
+        state.lockTimer = null;
+      }
+      state.rawData = null;
+      state.assets = [];
+      $("dashboard").classList.add("hidden");
+      $("lock-screen").classList.remove("hidden");
+    }
+
+    function resetAutoLockTimer() {
+      if (!state.rawData) return;
+      if (state.lockTimer) clearTimeout(state.lockTimer);
+      state.lockTimer = setTimeout(lockDashboard, AUTO_LOCK_MS);
+    }
+
+    ["click", "keydown", "touchstart", "scroll"].forEach((evt) => {
+      document.addEventListener(evt, resetAutoLockTimer, { passive: true });
+    });
+
     $("unlock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       $("lock-error").classList.add("hidden");
@@ -1563,6 +1583,7 @@
         $("dashboard").classList.remove("hidden");
         $("password-input").value = "";
         refreshAll();
+        resetAutoLockTimer();
       } catch (err) {
         console.error(err);
         showError("Şifre hatalı veya veri dosyası çözülemedi.");
@@ -1572,11 +1593,7 @@
       }
     });
 
-    $("lock-btn").addEventListener("click", () => {
-      state.rawData = null;
-      $("dashboard").classList.add("hidden");
-      $("lock-screen").classList.remove("hidden");
-    });
+    $("lock-btn").addEventListener("click", lockDashboard);
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1616,6 +1633,12 @@
       state.newsQuery = e.target.value;
       renderNews();
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW kayıt hatası:", err));
+      });
+    }
   </script>
 </body>
 </html>
