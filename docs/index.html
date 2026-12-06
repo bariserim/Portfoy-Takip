@@ -19,9 +19,7 @@
       --green-soft: rgba(34, 197, 94, 0.15);
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.15);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --radius: 14px;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; }
@@ -32,12 +30,11 @@
       background: radial-gradient(circle at top right, #162136 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.35;
     }
 
     .hidden { display: none !important; }
 
-    /* Lock Screen */
     .lock-wrapper {
       min-height: 100vh;
       display: flex;
@@ -48,11 +45,11 @@
 
     .lock-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
+      border-radius: 16px;
+      padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
@@ -60,98 +57,69 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .lock-card h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      font-weight: 700;
-    }
+    .lock-card h1 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+    .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
 
-    .lock-card p {
-      margin: 0 0 20px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .input-group { display: flex; flex-direction: column; gap: 10px; }
 
     input[type="password"],
     input[type="search"],
     input[type="text"],
     input[type="number"],
+    input[type="time"],
     select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 13.5px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
       outline: none;
       transition: border-color 0.2s;
     }
 
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
+    input:focus, select:focus { border-color: var(--accent); }
 
     .btn {
       cursor: pointer;
       border: none;
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-size: 13.5px;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
       transition: opacity 0.15s, transform 0.1s;
     }
 
     .btn:active { transform: scale(0.99); }
-    .btn-primary {
-      background: var(--accent);
-      color: #04131f;
-    }
-    .btn-ghost {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-sm {
-      padding: 5px 9px;
-      font-size: 12px;
-      border-radius: 7px;
-    }
-    .btn-danger {
-      background: var(--red-soft);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
+    .btn-primary { background: var(--accent); color: #04131f; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 3px 6px; font-size: 11px; border-radius: 6px; }
+    .btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
 
     .error-msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
       background: var(--red-soft);
       color: #fca5a5;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
-    /* Dashboard */
     .container {
-      max-width: 1360px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 12px 12px 36px;
     }
 
     header {
@@ -159,151 +127,182 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
+    /* 5-a: Başlık 8pt */
     .title-block h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 8pt;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
     }
 
     .meta-line {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-      font-size: 13px;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
       color: var(--muted);
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
+      gap: 4px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
     }
 
-    /* KPI Grid */
+    /* 4: Kutucuk boyutu yarıya düşürüldü (Masaüstünde 4 yan yana, mobilde 2x2 kompakt grid) */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
+    /* 5-a: Kart başlıkları 8pt, parasal değerler kalın 9pt */
     .kpi-label {
-      font-size: 12px;
+      font-size: 8pt;
+      font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
     }
 
     .kpi-value {
-      font-size: 22px;
+      font-size: 9pt;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      line-height: 1.3;
     }
 
     .kpi-sub {
-      margin-top: 4px;
-      font-size: 13px;
+      margin-top: 2px;
+      font-size: 9pt;
+      font-weight: 700;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+      line-height: 1.3;
     }
 
-    /* Tabs */
+    /* 1-a: Kur Bilgisi satırları */
+    .rate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 9pt;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .rate-name {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 8pt;
+    }
+
     .tabs {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px 16px;
-      font-size: 14px;
+      padding: 7px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       border-bottom: 2px solid transparent;
       margin-bottom: -1px;
     }
 
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* Controls */
+    /* 5-b: Tümü-ABD-BIST-Kripto ile aynı seviyede solunda +Hisse / Alım Ekle ve sağında arama kutusu */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .filter-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 5px;
+      align-items: center;
     }
 
     .chip {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 7px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     .toolbar-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
       align-items: center;
     }
 
     .search-box {
-      width: 240px;
+      width: 190px;
       max-width: 100%;
+      padding: 5px 9px !important;
+      font-size: 12px !important;
     }
 
-    /* Trade / Add Panel */
     .trade-panel {
       background: var(--surface);
       border: 1px solid var(--accent);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
 
     .trade-header {
@@ -311,84 +310,73 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .trade-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .trade-title { font-size: 13.5px; font-weight: 700; color: var(--accent); }
 
     .trade-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
       align-items: end;
     }
 
     .field-box label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       font-weight: 600;
     }
 
     .trade-preview {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
       background: var(--surface-2);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    /* Table */
+    /* 2: Yatayda daha sıkışık tablo */
     .table-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .group-banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 16px;
+      padding: 8px 12px;
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 12.5px;
       color: var(--accent);
     }
 
-    .group-banner span.group-meta {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-    }
+    .group-banner span.group-meta { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+    .table-scroll { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-variant-numeric: tabular-nums;
     }
 
     th, td {
-      padding: 11px 13px;
+      padding: 5px 6px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
@@ -397,92 +385,141 @@
     th {
       background: rgba(25, 34, 53, 0.75);
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
-    tr.row-alert td { background: rgba(245, 158, 11, 0.06); }
 
-    .sym-cell { font-weight: 700; }
-    .sub-name { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    .sym-cell { font-weight: 700; max-width: 125px; }
+    .sub-name {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 400;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
     .neu { color: var(--muted); }
+    .row-actions { display: flex; gap: 4px; }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-    .badge-alert { background: var(--amber-soft); color: var(--amber); }
-    .badge-ok { background: var(--green-soft); color: var(--green); }
-    .badge-muted { background: var(--surface-2); color: var(--muted); }
-
-    .row-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    /* News Feed */
     .news-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
     }
 
     .news-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .news-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11.5px;
     }
 
     .news-title {
       color: var(--text);
       text-decoration: none;
       font-weight: 600;
-      font-size: 14.5px;
-      line-height: 1.4;
+      font-size: 13.5px;
+      line-height: 1.35;
     }
 
     .news-title:hover { color: var(--accent); text-decoration: underline; }
+    .news-footer { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 
-    .news-footer {
+    .tg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tg-card-head {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
     }
 
-    .empty-state {
-      padding: 36px 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
+    .tg-card-head h3 { margin: 0; font-size: 14.5px; color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
     }
 
-    @media (max-width: 640px) {
-      .kpi-value { font-size: 19px; }
-      .search-box { width: 100%; }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tg-sync-box {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .empty-state { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* Mobilde 4 kutuyu 2x2 yarı genişlikte kompakt göster */
+    @media (max-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .kpi-card {
+        padding: 7px 8px;
+      }
+      .toolbar-right {
+        width: 100%;
+      }
+      .search-box {
+        flex: 1;
+        width: auto;
+      }
     }
   </style>
 </head>
@@ -505,45 +542,51 @@
   <main id="dashboard" class="container hidden">
     <header>
       <div class="title-block">
-        <h1>📊 Kişisel Portföy &amp; Haber Panosu</h1>
+        <h1>Kişisel Portföy &amp; Haber Panosu</h1>
         <div class="meta-line">
-          <span id="meta-updated">Güncelleme: —</span>
-          <span class="pill" id="meta-usdtry">USD/TRY: —</span>
           <span class="pill" id="meta-mode">Mod: —</span>
+          <span class="pill" id="kpi-tracked-count">0 varlık</span>
         </div>
       </div>
       <div class="toolbar-right">
-        <button id="copy-config-btn" class="btn btn-ghost" title="GitHub Secrets için güncel JSON kopyala">📋 Config Kopyala</button>
-        <button id="lock-btn" class="btn btn-ghost">🔒 Kilitle</button>
+        <button id="copy-config-btn" class="btn btn-ghost btn-sm" title="Portföy JSON kopyala">📋 Kopyala</button>
+        <button id="lock-btn" class="btn btn-ghost btn-sm">🔒 Kilitle</button>
       </div>
     </header>
 
+    <!-- 4 Kompakt Özet Kutusu -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Toplam Değer</div>
-        <div class="kpi-value" id="kpi-value-usd">$0.00</div>
-        <div class="kpi-sub" id="kpi-value-try">₺0.00</div>
+        <div class="kpi-value" id="kpi-value-usd">$0,00</div>
+        <div class="kpi-sub" id="kpi-value-try">₺0,00</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Toplam Maliyet</div>
-        <div class="kpi-value" id="kpi-cost-usd">$0.00</div>
-        <div class="kpi-sub" id="kpi-tracked-count">0 varlık izleniyor</div>
+        <div class="kpi-value" id="kpi-cost-usd">$0,00</div>
+        <div class="kpi-sub" id="kpi-cost-try">₺0,00</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Net Kâr / Zarar</div>
-        <div class="kpi-value" id="kpi-pnl-usd">$0.00</div>
-        <div class="kpi-sub" id="kpi-pnl-pct">%0.00</div>
+        <div class="kpi-value" id="kpi-pnl-usd">$0,00</div>
+        <div class="kpi-sub" id="kpi-pnl-pct">%0,00 (₺0,00)</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Hedef Alış Alarmları</div>
-        <div class="kpi-value" id="kpi-alerts">0</div>
-        <div class="kpi-sub">Güncel fiyat ≤ Hedef fiyat</div>
+        <div class="kpi-label">Kur Bilgisi</div>
+        <div class="rate-list">
+          <div class="rate-row"><span class="rate-name">Güncelleme:</span><span id="rate-updated">—</span></div>
+          <div class="rate-row"><span class="rate-name">Dolar/TL:</span><span id="rate-usdtry">—</span></div>
+          <div class="rate-row"><span class="rate-name">Euro/TL:</span><span id="rate-eurtry">—</span></div>
+          <div class="rate-row"><span class="rate-name">BTC/USDT:</span><span id="rate-btc">—</span></div>
+          <div class="rate-row"><span class="rate-name">ETH/USDT:</span><span id="rate-eth">—</span></div>
+        </div>
       </div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="portfolio" role="tab">1. Portföy &amp; Alarmlar</button>
+      <button class="tab-btn active" data-tab="portfolio" role="tab">1. Portföy Tablosu</button>
       <button class="tab-btn" data-tab="news" role="tab">2. Haberler &amp; Duyurular</button>
+      <button class="tab-btn" data-tab="telegram" role="tab">3. Telegram &amp; Bildirim Ayarları</button>
     </nav>
 
     <!-- 1. Sekme: Portföy -->
@@ -554,8 +597,6 @@
           <button class="chip" data-filter="ABD">ABD</button>
           <button class="chip" data-filter="BIST">BIST</button>
           <button class="chip" data-filter="Kripto">Kripto</button>
-          <button class="chip" data-filter="ALERTS">🔔 Alarmlar</button>
-          <button class="chip" data-filter="HOLDINGS">💼 Pozisyonlarım</button>
         </div>
         <div class="toolbar-right">
           <button id="toggle-trade-btn" class="btn btn-primary">+ Hisse / Alım Ekle</button>
@@ -563,10 +604,9 @@
         </div>
       </div>
 
-      <!-- Yeni Hisse / Üzerine Ekleme Paneli -->
       <div id="trade-panel" class="trade-panel hidden">
         <div class="trade-header">
-          <div class="trade-title" id="trade-panel-title">➕ Yeni Varlık Ekle / Mevcut Pozisyona Alım Yap</div>
+          <div class="trade-title">➕ Yeni Varlık Ekle / Mevcut Pozisyona Alım Yap</div>
           <span class="pill" id="detected-market-badge">Piyasa: Otomatik Algılanacak</span>
         </div>
         <form id="trade-form">
@@ -599,11 +639,7 @@
               <label for="trade-price" id="trade-price-label">Birim Alış Maliyeti</label>
               <input id="trade-price" type="number" step="any" min="0" placeholder="Örn: 145.50" required />
             </div>
-            <div class="field-box">
-              <label for="trade-target">Hedef Alış Fiyatı (Opsiyonel)</label>
-              <input id="trade-target" type="number" step="any" min="0" placeholder="Opsiyonel" />
-            </div>
-            <div class="field-box" style="display:flex; gap:8px;">
+            <div class="field-box" style="display:flex; gap:6px;">
               <button type="submit" class="btn btn-primary" style="flex:1;">Kaydet</button>
               <button type="button" id="close-trade-btn" class="btn btn-ghost">İptal</button>
             </div>
@@ -615,7 +651,6 @@
         </form>
       </div>
 
-      <!-- Tablo Konteyneri (Tümü sekmesinde 3 ayrı grup, diğerlerinde tek tablo) -->
       <div id="portfolio-tables-container"></div>
     </section>
 
@@ -632,10 +667,96 @@
       </div>
       <div id="news-grid" class="news-grid"></div>
     </section>
+
+    <!-- 3. Sekme: Telegram & Bildirim Ayarları -->
+    <section id="tab-telegram" class="hidden">
+      <div class="tg-grid" id="tg-markets-grid"></div>
+
+      <div class="tg-grid">
+        <div class="tg-card">
+          <div class="tg-card-head">
+            <h3>📸 Portföy Ekran Görüntüsü (PNG Kartı)</h3>
+            <label class="check-row"><input type="checkbox" id="tg-snap-enabled" checked /> Aktif</label>
+          </div>
+          <div class="field-box">
+            <label for="tg-snap-mode">Gönderim Zamanlaması</label>
+            <select id="tg-snap-mode">
+              <option value="times">Seçeceğim Sabit Saatlerde (TR Saati)</option>
+              <option value="interval">Belirli Saat Aralığında</option>
+            </select>
+          </div>
+          <div class="field-box" id="tg-snap-times-box">
+            <label for="tg-snap-times">Gönderim Saatleri (Virgülle ayırın — Örn: 18:15, 23:15)</label>
+            <input type="text" id="tg-snap-times" value="18:15, 23:15" />
+          </div>
+          <div class="field-box hidden" id="tg-snap-interval-box">
+            <label for="tg-snap-interval">Kaç Saatte Bir Ekran Görüntüsü Atılsın?</label>
+            <select id="tg-snap-interval">
+              <option value="2">Her 2 saatte bir</option>
+              <option value="4">Her 4 saatte bir</option>
+              <option value="6" selected>Her 6 saatte bir</option>
+              <option value="12">Her 12 saatte bir</option>
+              <option value="24">Günde 1 kez (24 saat)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tg-card">
+          <div class="tg-card-head">
+            <h3>🌙 Sessiz Saatler &amp; Akıllı Uyarılar</h3>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="tg-quiet-enabled" checked />
+            Gece sessiz modunda haber bildirimi atma
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field-box">
+              <label for="tg-quiet-start">Başlangıç (TR)</label>
+              <input type="time" id="tg-quiet-start" value="00:30" />
+            </div>
+            <div class="field-box">
+              <label for="tg-quiet-end">Bitiş (TR)</label>
+              <input type="time" id="tg-quiet-end" value="08:30" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="tg-bigmove-enabled" checked />
+            Günlük sert fiyat hareketi uyarısı gönder
+          </label>
+          <div class="field-box">
+            <label for="tg-bigmove-pct">Sert Hareket Eşiği (±%)</label>
+            <input type="number" id="tg-bigmove-pct" step="0.5" min="1" max="50" value="5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tg-sync-box">
+        <div>
+          <strong>GitHub Otomasyonuna Aktarım:</strong> Ayarları değiştirdikten sonra JSON kodunu kopyalayıp GitHub deponuzdaki <code>config/telegram_settings.json</code> dosyasına yapıştırabilirsiniz.
+        </div>
+        <div class="toolbar-right">
+          <button type="button" id="tg-save-copy-btn" class="btn btn-primary">💾 Ayarları Kaydet &amp; Kopyala</button>
+          <a href="https://github.com/bariserim/Portfoy-Takip/edit/main/config/telegram_settings.json" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="text-decoration:none;">↗ GitHub Dosyasını Aç</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
     const OVERRIDES_KEY = "portfoy_user_overrides_v1";
+    const TG_SETTINGS_KEY = "portfoy_tg_settings_v1";
+
+    const DEFAULT_TG_SETTINGS = {
+      enabled: true,
+      quiet_hours: { enabled: true, start: "00:30", end: "08:30" },
+      markets: {
+        ABD: { enabled: true, interval_minutes: 180, skip_if_no_news: true, instant_on_new: false },
+        BIST: { enabled: true, interval_minutes: 120, skip_if_no_news: true, instant_on_new: true },
+        Kripto: { enabled: true, interval_minutes: 360, skip_if_no_news: true, instant_on_new: false },
+      },
+      snapshot: { enabled: true, mode: "times", interval_hours: 6, times_tr: ["18:15", "23:15"] },
+      big_move_alert: { enabled: true, threshold_pct: 5.0 },
+    };
 
     const KNOWN_BIST = new Set([
       "SASA", "BINHO", "CANTE", "MARTI", "THYAO", "PGSUS", "ASELS", "KCHOL",
@@ -666,27 +787,33 @@
     const $ = (id) => document.getElementById(id);
 
     function loadOverrides() {
-      try {
-        return JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}"); }
+      catch { return {}; }
     }
 
     function saveOverrides(obj) {
       localStorage.setItem(OVERRIDES_KEY, JSON.stringify(obj));
     }
 
+    function loadTgSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(TG_SETTINGS_KEY) || "null");
+        return saved ? { ...DEFAULT_TG_SETTINGS, ...saved } : JSON.parse(JSON.stringify(DEFAULT_TG_SETTINGS));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_TG_SETTINGS));
+      }
+    }
+
     function detectMarketInfo(rawInput, manualChoice = "AUTO") {
-      const clean = String(rawInput || "").trim().toUpperCase();
-      const base = clean.split(".")[0].split("-")[0];
+      const clean = String(rawInput || "").trim().replace(/ı/g, "I").replace(/İ/g, "I").toUpperCase();
+      const base = clean.split("/")[0].split(".")[0].split("-")[0];
       let category = "ABD";
 
       if (manualChoice && manualChoice !== "AUTO") {
         category = manualChoice;
       } else if (clean.endsWith(".IS") || KNOWN_BIST.has(base)) {
         category = "BIST";
-      } else if (clean.endsWith("-USD") || clean.endsWith("-USDT") || KNOWN_CRYPTO.has(base)) {
+      } else if (clean.includes("/$") || clean.endsWith("-USD") || clean.endsWith("-USDT") || KNOWN_CRYPTO.has(base)) {
         category = "Kripto";
       }
 
@@ -696,32 +823,27 @@
         else if (category === "Kripto") symbol = `${base}-USD`;
         else symbol = base;
       }
-
-      const currency = category === "BIST" ? "TRY" : "USD";
-      return { symbol, base, category, currency };
+      return { symbol, base, category, currency: category === "BIST" ? "TRY" : "USD" };
     }
 
     function recomputePortfolio() {
       if (!state.rawData) return;
       const overrides = loadOverrides();
-      const usdtry = Number((state.rawData.summary && state.rawData.summary.usdtry) || 1);
-      const baseAssets = (state.rawData.assets || []).filter((a) => a.symbol !== "USDTRY=X");
+      const rawSummary = state.rawData.summary || {};
+      const usdtry = Number(rawSummary.usdtry || 1);
+      const baseAssets = (state.rawData.assets || []).filter(
+        (a) => !["USDTRY=X", "EURTRY=X", "ANT"].includes(a.symbol)
+      );
 
       const map = new Map();
-      for (const a of baseAssets) {
-        map.set(a.symbol.toUpperCase(), { ...a });
-      }
+      for (const a of baseAssets) map.set(a.symbol.toUpperCase(), { ...a });
 
       for (const [sym, ov] of Object.entries(overrides)) {
-        if (ov && ov.deleted) {
-          map.delete(sym);
-          continue;
-        }
+        if (ov && ov.deleted) { map.delete(sym); continue; }
         if (map.has(sym)) {
           const item = map.get(sym);
           if (ov.shares !== undefined) item.shares = Number(ov.shares);
           if (ov.avg_cost !== undefined) item.avg_cost = Number(ov.avg_cost);
-          if (ov.target_buy !== undefined) item.target_buy = Number(ov.target_buy);
           if (ov.price !== undefined && item.price == null) item.price = Number(ov.price);
         } else if (ov && !ov.deleted) {
           map.set(sym, {
@@ -733,29 +855,24 @@
             change_pct: 0,
             shares: Number(ov.shares || 0),
             avg_cost: Number(ov.avg_cost || 0),
-            target_buy: Number(ov.target_buy || 0),
           });
         }
       }
 
       let totalValueUsd = 0;
       let totalCostUsd = 0;
-      let activeAlerts = 0;
       const computed = [];
 
       for (const item of map.values()) {
         const price = item.price != null ? Number(item.price) : null;
         const shares = Number(item.shares || 0);
         const avgCost = Number(item.avg_cost || 0);
-        const targetBuy = Number(item.target_buy || 0);
 
         const marketValue = price != null && shares > 0 ? price * shares : 0;
         const costBasis = avgCost > 0 && shares > 0 ? avgCost * shares : 0;
         const pnl = costBasis > 0 ? marketValue - costBasis : 0;
         const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : null;
-        const targetTriggered = Boolean(price != null && targetBuy > 0 && price <= targetBuy);
 
-        if (targetTriggered) activeAlerts += 1;
         if (shares > 0 && price != null) {
           const factor = item.currency === "TRY" ? 1 / usdtry : 1;
           totalValueUsd += marketValue * factor;
@@ -768,7 +885,6 @@
           cost_basis: costBasis,
           pnl,
           pnl_pct: pnlPct,
-          target_triggered: targetTriggered,
         });
       }
 
@@ -777,14 +893,15 @@
 
       state.assets = computed;
       state.summary = {
+        ...rawSummary,
         usdtry,
         total_value_usd: totalValueUsd,
         total_value_try: totalValueUsd * usdtry,
         total_cost_usd: totalCostUsd,
+        total_cost_try: totalCostUsd * usdtry,
         total_pnl_usd: totalPnlUsd,
         total_pnl_try: totalPnlUsd * usdtry,
         total_pnl_pct: totalPnlPct,
-        active_alerts: activeAlerts,
         tracked_count: computed.length,
       };
     }
@@ -798,20 +915,9 @@
 
     async function decryptEnvelope(envelope, password) {
       const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(password),
-        "PBKDF2",
-        false,
-        ["deriveKey"]
-      );
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
       const aesKey = await crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: b64ToBytes(envelope.salt),
-          iterations: envelope.iterations || 200000,
-          hash: "SHA-256",
-        },
+        { name: "PBKDF2", salt: b64ToBytes(envelope.salt), iterations: envelope.iterations || 200000, hash: "SHA-256" },
         baseKey,
         { name: "AES-GCM", length: 256 },
         false,
@@ -849,29 +955,42 @@
       try {
         const parsed = new URL(url);
         return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "#";
-      } catch {
-        return "#";
-      }
+      } catch { return "#"; }
     }
 
     function formatDate(iso) {
       if (!iso) return "—";
       const d = new Date(iso);
-      return Number.isNaN(d.getTime())
-        ? iso
-        : d.toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+      if (Number.isNaN(d.getTime())) return iso;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderRateItem(elId, info, currency) {
+      const el = $(elId);
+      el.replaceChildren();
+      if (!info || info.price == null) {
+        el.textContent = "—";
+        return;
+      }
+      const priceSpan = document.createElement("span");
+      priceSpan.textContent = `${fmtMoney(info.price, currency)} `;
+      const chgSpan = document.createElement("span");
+      chgSpan.className = pctClass(info.change_pct);
+      chgSpan.textContent = `(${fmtPct(info.change_pct)})`;
+      el.append(priceSpan, chgSpan);
     }
 
     function renderSummary() {
       const s = state.summary || {};
-      $("meta-updated").textContent = `Son güncelleme: ${formatDate(state.rawData && state.rawData.generated_at)}`;
-      $("meta-usdtry").textContent = `USD/TRY: ₺${Number(s.usdtry || 0).toFixed(2)}`;
       $("meta-mode").textContent = state.rawData && state.rawData.mode === "mock" ? "Mod: Test Verisi" : "Mod: Canlı";
+      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} varlık`;
 
       $("kpi-value-usd").textContent = fmtMoney(s.total_value_usd, "USD");
       $("kpi-value-try").textContent = fmtMoney(s.total_value_try, "TRY");
+
       $("kpi-cost-usd").textContent = fmtMoney(s.total_cost_usd, "USD");
-      $("kpi-tracked-count").textContent = `${s.tracked_count || 0} varlık izleniyor`;
+      $("kpi-cost-try").textContent = fmtMoney(s.total_cost_try, "TRY");
 
       const pnlEl = $("kpi-pnl-usd");
       pnlEl.textContent = fmtMoney(s.total_pnl_usd, "USD");
@@ -881,9 +1000,16 @@
       pnlPctEl.textContent = `${fmtPct(s.total_pnl_pct)} (${fmtMoney(s.total_pnl_try, "TRY")})`;
       pnlPctEl.className = `kpi-sub ${pctClass(s.total_pnl_pct)}`;
 
-      const alertsEl = $("kpi-alerts");
-      alertsEl.textContent = String(s.active_alerts || 0);
-      alertsEl.className = `kpi-value ${s.active_alerts > 0 ? "pos" : ""}`;
+      // Kur Bilgisi Kutusu
+      $("rate-updated").textContent = formatDate(state.rawData && state.rawData.generated_at);
+      const rates = s.rates || {};
+      const btcAsset = state.assets.find((a) => a.symbol === "BTC-USD");
+      const ethAsset = state.assets.find((a) => a.symbol === "ETH-USD");
+
+      renderRateItem("rate-usdtry", rates.usdtry || { price: s.usdtry, change_pct: null }, "TRY");
+      renderRateItem("rate-eurtry", rates.eurtry, "TRY");
+      renderRateItem("rate-btc", rates.btcusdt || (btcAsset ? { price: btcAsset.price, change_pct: btcAsset.change_pct } : null), "USD");
+      renderRateItem("rate-eth", rates.ethusdt || (ethAsset ? { price: ethAsset.price, change_pct: ethAsset.change_pct } : null), "USD");
     }
 
     function buildSectionTable(rows, showTlColumn, bannerTitle = null) {
@@ -902,7 +1028,7 @@
           if (!(r.shares > 0) || r.price == null) return acc;
           return acc + (r.currency === "TRY" ? r.market_value / usdtry : r.market_value);
         }, 0);
-        right.textContent = `${rows.length} varlık • Toplam: ${fmtMoney(secValUsd, "USD")} (${fmtMoney(secValUsd * usdtry, "TRY")})`;
+        right.textContent = `${rows.length} varlık • ${fmtMoney(secValUsd, "USD")} (${fmtMoney(secValUsd * usdtry, "TRY")})`;
         banner.append(left, right);
         card.appendChild(banner);
       }
@@ -913,18 +1039,9 @@
 
       const thead = document.createElement("thead");
       const headRow = document.createElement("tr");
-      const headers = [
-        "Sembol",
-        "Piyasa",
-        "Güncel Fiyat",
-        "Günlük",
-        "Adet",
-        "Ort. Maliyet",
-        "Değer",
-        "Kâr / Zarar",
-      ];
-      if (showTlColumn) headers.push("Değer / Kar-Zarar (TL)");
-      headers.push("Hedef Alış & Alarm", "İşlem");
+      const headers = ["Sembol", "Fiyat", "Günlük", "Adet", "Maliyet", "Değer", "Kâr / Zarar"];
+      if (showTlColumn) headers.push("TL Değer / K-Z");
+      headers.push("İşlem");
 
       for (const h of headers) {
         const th = document.createElement("th");
@@ -947,50 +1064,38 @@
       } else {
         for (const a of rows) {
           const tr = document.createElement("tr");
-          if (a.target_triggered) tr.className = "row-alert";
 
-          // Sembol & Ad
           const tdSym = document.createElement("td");
           tdSym.className = "sym-cell";
           tdSym.textContent = a.symbol;
           const sub = document.createElement("span");
           sub.className = "sub-name";
+          sub.title = a.name;
           sub.textContent = a.name;
           tdSym.appendChild(sub);
           tr.appendChild(tdSym);
 
-          // Piyasa
-          const tdCat = document.createElement("td");
-          tdCat.textContent = a.category;
-          tr.appendChild(tdCat);
-
-          // Güncel Fiyat
           const tdPrice = document.createElement("td");
           tdPrice.textContent = fmtMoney(a.price, a.currency);
           tr.appendChild(tdPrice);
 
-          // Günlük
           const tdChg = document.createElement("td");
           tdChg.className = pctClass(a.change_pct);
           tdChg.textContent = fmtPct(a.change_pct);
           tr.appendChild(tdChg);
 
-          // Adet
           const tdShares = document.createElement("td");
           tdShares.textContent = a.shares > 0 ? Number(a.shares).toLocaleString("tr-TR", { maximumFractionDigits: 6 }) : "—";
           tr.appendChild(tdShares);
 
-          // Ort. Maliyet
           const tdCost = document.createElement("td");
           tdCost.textContent = a.avg_cost > 0 ? fmtMoney(a.avg_cost, a.currency) : "—";
           tr.appendChild(tdCost);
 
-          // Değer
           const tdVal = document.createElement("td");
           tdVal.textContent = a.shares > 0 ? fmtMoney(a.market_value, a.currency) : "—";
           tr.appendChild(tdVal);
 
-          // Kâr / Zarar
           const tdPnl = document.createElement("td");
           if (a.shares > 0 && a.avg_cost > 0) {
             tdPnl.className = pctClass(a.pnl);
@@ -1001,7 +1106,6 @@
           }
           tr.appendChild(tdPnl);
 
-          // Değer / Kar-Zarar (TL) - ABD ve Kripto için
           if (showTlColumn) {
             const tdTl = document.createElement("td");
             if (a.shares > 0 && a.avg_cost > 0 && a.currency === "USD") {
@@ -1021,25 +1125,6 @@
             tr.appendChild(tdTl);
           }
 
-          // Hedef Alış & Alarm
-          const tdTarget = document.createElement("td");
-          const badge = document.createElement("span");
-          if (a.target_buy > 0) {
-            if (a.target_triggered) {
-              badge.className = "badge badge-alert";
-              badge.textContent = `🔔 ALIM HEDEFİNDE (${fmtMoney(a.target_buy, a.currency)})`;
-            } else {
-              badge.className = "badge badge-ok";
-              badge.textContent = `Hedef: ${fmtMoney(a.target_buy, a.currency)}`;
-            }
-          } else {
-            badge.className = "badge badge-muted";
-            badge.textContent = "Hedef yok";
-          }
-          tdTarget.appendChild(badge);
-          tr.appendChild(tdTarget);
-
-          // İşlem (+ Alım / Sil)
           const tdAct = document.createElement("td");
           const actWrap = document.createElement("div");
           actWrap.className = "row-actions";
@@ -1047,15 +1132,13 @@
           const addBtn = document.createElement("button");
           addBtn.type = "button";
           addBtn.className = "btn btn-ghost btn-sm";
-          addBtn.textContent = "+ Alım";
-          addBtn.title = "Bu pozisyonun üzerine ekle ve maliyeti güncelle";
+          addBtn.textContent = "+Al";
           addBtn.addEventListener("click", () => openTradeForSymbol(a));
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn btn-danger btn-sm";
           delBtn.textContent = "Sil";
-          delBtn.title = "Satılan varlığı listeden kaldır";
           delBtn.addEventListener("click", () => deleteAsset(a.symbol));
 
           actWrap.append(addBtn, delBtn);
@@ -1077,10 +1160,7 @@
       container.replaceChildren();
       const q = state.assetQuery.trim().toLowerCase();
 
-      const matchesSearch = (a) => {
-        if (!q) return true;
-        return `${a.symbol} ${a.name} ${a.category}`.toLowerCase().includes(q);
-      };
+      const matchesSearch = (a) => !q || `${a.symbol} ${a.name} ${a.category}`.toLowerCase().includes(q);
 
       if (state.assetFilter === "ALL") {
         const groups = [
@@ -1095,15 +1175,7 @@
         return;
       }
 
-      const filtered = state.assets.filter((a) => {
-        if (state.assetFilter === "ALERTS" && !a.target_triggered) return false;
-        if (state.assetFilter === "HOLDINGS" && !(a.shares > 0)) return false;
-        if (!["ALERTS", "HOLDINGS"].includes(state.assetFilter) && a.category !== state.assetFilter) {
-          return false;
-        }
-        return matchesSearch(a);
-      });
-
+      const filtered = state.assets.filter((a) => a.category === state.assetFilter && matchesSearch(a));
       const showTl = state.assetFilter === "ABD" || state.assetFilter === "Kripto";
       container.appendChild(buildSectionTable(filtered, showTl, null));
     }
@@ -1116,10 +1188,7 @@
 
       const filtered = news.filter((n) => {
         if (state.newsCategory !== "ALL" && n.category !== state.newsCategory) return false;
-        if (q) {
-          const hay = `${n.symbol} ${n.title} ${n.source}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${n.symbol} ${n.title} ${n.source}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -1165,19 +1234,120 @@
       }
     }
 
+    function renderTelegramSettingsUI() {
+      const cfg = loadTgSettings();
+      const grid = $("tg-markets-grid");
+      grid.replaceChildren();
+
+      const markets = [
+        { key: "ABD", label: "🇺🇸 ABD Borsası Haberleri" },
+        { key: "BIST", label: "🇹🇷 BIST Haberleri" },
+        { key: "Kripto", label: "🪙 Kripto Haberleri" },
+      ];
+
+      for (const m of markets) {
+        const mCfg = cfg.markets[m.key] || DEFAULT_TG_SETTINGS.markets[m.key];
+        const card = document.createElement("div");
+        card.className = "tg-card";
+        card.innerHTML = `
+          <div class="tg-card-head">
+            <h3>${m.label}</h3>
+            <label class="check-row"><input type="checkbox" data-m="${m.key}" data-field="enabled" ${mCfg.enabled ? "checked" : ""} /> Aktif</label>
+          </div>
+          <div class="field-box">
+            <label>Mesaj Atma Sıklığı</label>
+            <select data-m="${m.key}" data-field="interval_minutes">
+              <option value="30" ${mCfg.interval_minutes == 30 ? "selected" : ""}>Her 30 dakikada bir</option>
+              <option value="60" ${mCfg.interval_minutes == 60 ? "selected" : ""}>Her 1 saatte bir</option>
+              <option value="120" ${mCfg.interval_minutes == 120 ? "selected" : ""}>Her 2 saatte bir</option>
+              <option value="180" ${mCfg.interval_minutes == 180 ? "selected" : ""}>Her 3 saatte bir</option>
+              <option value="360" ${mCfg.interval_minutes == 360 ? "selected" : ""}>Her 6 saatte bir</option>
+              <option value="720" ${mCfg.interval_minutes == 720 ? "selected" : ""}>Her 12 saatte bir</option>
+              <option value="1440" ${mCfg.interval_minutes == 1440 ? "selected" : ""}>Günde 1 kez</option>
+            </select>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" data-m="${m.key}" data-field="skip_if_no_news" ${mCfg.skip_if_no_news ? "checked" : ""} />
+            Bu süre arasında yeni haber yoksa mesaj atma
+          </label>
+          <label class="check-row">
+            <input type="checkbox" data-m="${m.key}" data-field="instant_on_new" ${mCfg.instant_on_new ? "checked" : ""} />
+            Yeni haber gelince süreyi beklemeden anında at
+          </label>
+        `;
+        grid.appendChild(card);
+      }
+
+      $("tg-snap-enabled").checked = Boolean(cfg.snapshot.enabled);
+      $("tg-snap-mode").value = cfg.snapshot.mode || "times";
+      $("tg-snap-times").value = (cfg.snapshot.times_tr || ["18:15", "23:15"]).join(", ");
+      $("tg-snap-interval").value = String(cfg.snapshot.interval_hours || 6);
+      $("tg-snap-times-box").classList.toggle("hidden", cfg.snapshot.mode !== "times");
+      $("tg-snap-interval-box").classList.toggle("hidden", cfg.snapshot.mode === "times");
+
+      $("tg-quiet-enabled").checked = Boolean(cfg.quiet_hours.enabled);
+      $("tg-quiet-start").value = cfg.quiet_hours.start || "00:30";
+      $("tg-quiet-end").value = cfg.quiet_hours.end || "08:30";
+
+      $("tg-bigmove-enabled").checked = Boolean(cfg.big_move_alert.enabled);
+      $("tg-bigmove-pct").value = String(cfg.big_move_alert.threshold_pct || 5);
+    }
+
+    function collectTgSettingsFromUI() {
+      const cfg = loadTgSettings();
+      document.querySelectorAll("#tg-markets-grid [data-m]").forEach((el) => {
+        const m = el.dataset.m;
+        const field = el.dataset.field;
+        if (!cfg.markets[m]) cfg.markets[m] = {};
+        if (el.type === "checkbox") cfg.markets[m][field] = el.checked;
+        else cfg.markets[m][field] = Number(el.value);
+      });
+
+      cfg.snapshot = {
+        enabled: $("tg-snap-enabled").checked,
+        mode: $("tg-snap-mode").value,
+        interval_hours: Number($("tg-snap-interval").value || 6),
+        times_tr: $("tg-snap-times").value.split(",").map((s) => s.trim()).filter(Boolean),
+      };
+      cfg.quiet_hours = {
+        enabled: $("tg-quiet-enabled").checked,
+        start: $("tg-quiet-start").value || "00:30",
+        end: $("tg-quiet-end").value || "08:30",
+      };
+      cfg.big_move_alert = {
+        enabled: $("tg-bigmove-enabled").checked,
+        threshold_pct: Number($("tg-bigmove-pct").value || 5),
+      };
+      localStorage.setItem(TG_SETTINGS_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+
+    $("tg-snap-mode").addEventListener("change", (e) => {
+      $("tg-snap-times-box").classList.toggle("hidden", e.target.value !== "times");
+      $("tg-snap-interval-box").classList.toggle("hidden", e.target.value === "times");
+    });
+
+    $("tg-save-copy-btn").addEventListener("click", async () => {
+      const cfg = collectTgSettingsFromUI();
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
+        alert("Telegram ayarlarınız kaydedildi ve JSON formatında panoya kopyalandı! Şimdi 'GitHub Dosyasını Aç' butonuna basıp config/telegram_settings.json içine yapıştırabilirsiniz.");
+      } catch {
+        alert("Ayarlar tarayıcıya kaydedildi.");
+      }
+    });
+
     function refreshAll() {
       recomputePortfolio();
       renderSummary();
       renderPortfolioTables();
       renderNews();
+      renderTelegramSettingsUI();
     }
 
     function updateTradePreview() {
-      const symInput = $("trade-symbol").value;
-      const manualMarket = $("trade-market").value;
-      const info = detectMarketInfo(symInput, manualMarket);
+      const info = detectMarketInfo($("trade-symbol").value, $("trade-market").value);
       const currSym = info.currency === "TRY" ? "₺" : "$";
-
       $("detected-market-badge").textContent = info.symbol
         ? `Algılanan: ${info.category} (${currSym}) → ${info.symbol}`
         : "Piyasa: Otomatik Algılanacak";
@@ -1200,7 +1370,6 @@
       const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
       const prevShares = existing ? Number(existing.shares || 0) : 0;
       const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
-
       const newTotalShares = prevShares + addShares;
       const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
 
@@ -1215,7 +1384,6 @@
       $("trade-market").value = asset.category;
       $("trade-shares").value = "";
       $("trade-price").value = "";
-      $("trade-target").value = asset.target_buy > 0 ? asset.target_buy : "";
       updateTradePreview();
       $("trade-shares").focus();
     }
@@ -1234,15 +1402,12 @@
       const addShares = Number($("trade-shares").value || 0);
       const inputVal = Number($("trade-price").value || 0);
       const mode = $("trade-cost-mode").value;
-      const targetVal = Number($("trade-target").value || 0);
-
       if (!info.symbol || addShares <= 0 || inputVal <= 0) return;
 
       const addedTotalCost = mode === "total" ? inputVal : addShares * inputVal;
       const existing = state.assets.find((a) => a.symbol === info.symbol);
       const prevShares = existing ? Number(existing.shares || 0) : 0;
       const prevTotalCost = existing ? prevShares * Number(existing.avg_cost || 0) : 0;
-
       const newTotalShares = prevShares + addShares;
       const newAvgCost = (prevTotalCost + addedTotalCost) / newTotalShares;
 
@@ -1253,7 +1418,6 @@
         category: info.category,
         shares: Number(newTotalShares.toFixed(6)),
         avg_cost: Number(newAvgCost.toFixed(4)),
-        target_buy: targetVal > 0 ? targetVal : (existing ? existing.target_buy : 0),
         price: existing && existing.price != null ? existing.price : Number((addedTotalCost / addShares).toFixed(4)),
       };
       saveOverrides(overrides);
@@ -1274,12 +1438,10 @@
       updateTradePreview();
     });
 
-    $("close-trade-btn").addEventListener("click", () => {
-      $("trade-panel").classList.add("hidden");
-    });
+    $("close-trade-btn").addEventListener("click", () => $("trade-panel").classList.add("hidden"));
 
     $("reset-overrides-btn").addEventListener("click", () => {
-      if (!confirm("Tarayıcıda yaptığınız ekleme/silme değişiklikleri sıfırlanıp GitHub/Sheets verisine dönülsün mü?")) return;
+      if (!confirm("Tarayıcıda yaptığınız değişiklikler sıfırlanıp Google Sheets verisine dönülsün mü?")) return;
       localStorage.removeItem(OVERRIDES_KEY);
       refreshAll();
       updateTradePreview();
@@ -1288,19 +1450,12 @@
     $("copy-config-btn").addEventListener("click", async () => {
       const exportObj = {};
       for (const a of state.assets) {
-        exportObj[a.symbol] = {
-          shares: a.shares,
-          avg_cost: a.avg_cost,
-          target_buy: a.target_buy || 0,
-          category: a.category,
-        };
+        exportObj[a.symbol] = { shares: a.shares, avg_cost: a.avg_cost, category: a.category };
       }
       try {
         await navigator.clipboard.writeText(JSON.stringify(exportObj));
-        alert("Güncel portföy JSON verisi panoya kopyalandı. Dilerseniz GitHub Secrets > PORTFOLIO_CONFIG_JSON alanına yapıştırabilirsiniz.");
-      } catch {
-        alert("Kopyalama başarısız oldu.");
-      }
+        alert("Güncel portföy JSON verisi panoya kopyalandı.");
+      } catch { alert("Kopyalama başarısız oldu."); }
     });
 
     function showError(msg) {
@@ -1349,6 +1504,7 @@
         const tab = btn.dataset.tab;
         $("tab-portfolio").classList.toggle("hidden", tab !== "portfolio");
         $("tab-news").classList.toggle("hidden", tab !== "news");
+        $("tab-telegram").classList.toggle("hidden", tab !== "telegram");
       });
     });
 
