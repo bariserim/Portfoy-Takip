@@ -227,7 +227,7 @@ def _to_float(val: Any) -> float:
 
 
 def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
-    """Parse ONLY 1. Tablo (B3:N40) dynamically regardless of A1 or B3 CSV origin, stopping at 2. Tablo."""
+    """Parse ONLY 1. Tablo (A1:K38) dynamically regardless of A1 or B3 CSV origin, stopping at 2. Tablo."""
     csv_url = os.getenv("GOOGLE_SHEETS_CSV_URL", "").strip()
     if not csv_url:
         print("[INFO] GOOGLE_SHEETS_CSV_URL ortam değişkeni boş.")
