@@ -10,6 +10,7 @@ import html
 import io
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -220,6 +221,8 @@ def _to_float(val: Any) -> float:
             cleaned = cleaned.replace(",", "")
     elif "," in cleaned:
         cleaned = cleaned.replace(",", ".")
+    elif re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+", cleaned):
+        cleaned = cleaned.replace(".", "")
     try:
         return float(cleaned)
     except ValueError:
@@ -271,7 +274,7 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
         result: dict[str, dict[str, Any]] = {}
         active_section_cat: str | None = None
 
-        end_row_idx = min(len(rows), header_row_idx + 38)
+        end_row_idx = min(len(rows), header_row_idx + 60)
         for r_idx in range(header_row_idx + 1, end_row_idx):
             row = rows[r_idx]
             row_joined = " ".join(c.strip().lower() for c in row if c.strip())
@@ -314,11 +317,12 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
             if (invested <= 0.0 and avg_cost <= 0.0) or sym_upper == "ANT":
                 continue
 
-            if avg_cost == 0.0 and shares > 0 and invested > 0:
+            if shares > 0 and invested > 0:
                 avg_cost = invested / shares
 
             hint_cat: str | None = active_section_cat
-            if "TRY" in str(invested_raw).upper() or "TRY" in str(cost_raw).upper():
+            inv_str, cost_str = str(invested_raw).upper(), str(cost_raw).upper()
+            if "TRY" in inv_str or "TRY" in cost_str or "₺" in inv_str or "₺" in cost_str:
                 hint_cat = "BIST"
             elif "/$" in sym_upper or "/USD" in sym_upper:
                 hint_cat = "Kripto"
