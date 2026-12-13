@@ -301,9 +301,16 @@ def load_portfolio_from_sheets() -> dict[str, dict[str, Any]]:
                 continue
 
             if (
+                b_upper in ("GENEL TOPLAM", "TOPLAM")
+                or sym_upper in ("GENEL TOPLAM", "TOPLAM", "HİSSE KODU", "HISSE KODU")
+            ):
+                break
+
+            if (
                 not sym_upper
-                or sym_upper in ("HİSSE KODU", "HISSE KODU", "HİSSE", "TOPLAM", "GENEL TOPLAM", "1. ÖDEME")
+                or sym_upper in ("HİSSE", "1. ÖDEME")
                 or sym_upper.startswith(("$", "₺"))
+                or "%" in sym_upper
                 or "TRY" in sym_upper
             ):
                 continue
